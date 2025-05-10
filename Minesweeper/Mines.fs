@@ -18,16 +18,12 @@ module Minefield =
     let internal init dimensions avoidPoint minesCount =
         let rng = Random()
 
-        let rec putMineRec mines minesLeft =
-            if minesLeft = 0 then mines
-            else
-                let point = Location.createRandom rng dimensions
-                if (List.contains point mines || point = avoidPoint) then 
-                    putMineRec mines minesLeft
-                else 
-                    putMineRec (point :: mines) (minesLeft - 1)
-
-        let mines = putMineRec [] minesCount
+        let mines =
+            Seq.initInfinite (fun _ -> Location.createRandom rng dimensions)
+            |> Seq.filter ((<>) avoidPoint)
+            |> Seq.distinct
+            |> Seq.take minesCount
+            |> Seq.toList
     
         let minefield = Array2D.create dimensions.Height dimensions.Width Empty
         for mineLocation in mines do
