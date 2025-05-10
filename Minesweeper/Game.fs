@@ -8,14 +8,14 @@ type UserAction =
     | Mark of Location
     | Undo
 
-let rec gameLoop (stateOutput, actionInput) previousBoards board =
+let rec gameLoop (stateOutput, actionInput) (previousBoards: Board list) board =
     let leftMinesCount = getUnmarkedMinesCount board
 
     stateOutput board leftMinesCount
 
     if leftMinesCount = 0 then Ok ()  
     else
-        (Location.isValid board.Dimensions, (List.isEmpty >> not) previousBoards)
+        (Location.isValid board.Dimensions, not previousBoards.IsEmpty)
         ||> actionInput
         |> function
             | Open location -> openCell board location
