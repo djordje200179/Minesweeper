@@ -1,7 +1,7 @@
 ﻿module private Output
 
 open System
-open Minesweeper.Board
+open Minesweeper.Game
 open Minesweeper.Utils
 
 let private printBoard (board: Board) =
