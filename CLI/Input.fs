@@ -1,61 +1,66 @@
-﻿module private Input
+﻿module Minesweeper.CLI.Input
 
 open System
 open Minesweeper.Utils
 
+let (|ParsedLocation|InvalidInput|) (input: string) =
+    match input.Split(' ', StringSplitOptions.RemoveEmptyEntries) with
+    | [| y; x |] when Int32.TryParse(y) |> fst && Int32.TryParse(x) |> fst ->
+        ParsedLocation { Y = int y; X = int x }
+    | _ -> InvalidInput
+
 [<TailCall>]
-let rec private readRawLocation () =
+let rec private readLocation () =
     printf "Enter location (y x):"
     Console.ReadLine()
-    |> _.Split(' ')
-    |> Array.map int
     |> function
-        | [| y; x |] -> { Y = y; X = x }
-        | _ -> 
+        | ParsedLocation location -> location
+        | InvalidInput -> 
             printfn "Invalid format."
-            readRawLocation ()
+            readLocation ()
 
 [<TailCall>]
-let rec private readLocation validityChecker =
-    match readRawLocation () with
-    | location when validityChecker location -> location
+let rec private readValidLocation validator =
+    match readLocation () with
+    | location when validator location -> location
     | _ ->
         printfn "Invalid location."
-        readLocation validityChecker
+        readValidLocation validator
 
-type UserAction =
-    | Open of Location
-    | Mark of Location
+type PlayerAction =
+    | Reveal of Location
+    | Flag of Location
     | Undo
 
-type InputOptions = {
+type ActionContext = {
     IsLocationValid: Location -> bool
-    CanUndo: bool
+    IsUndoAvailable: bool
 }
 
 [<TailCall>]
-let rec readAction inputOptions  =
-    let possibleActions =
-        Seq.empty
-        |> Seq.append (Seq.singleton ('o', "open"))
-        |> Seq.append (Seq.singleton ('m', "mark"))
-        |> Seq.append (if inputOptions.CanUndo then Seq.singleton ('u', "undo") else Seq.empty)
+let rec readPlayerAction context  =
+    let availableActions =
+        [ 
+            'r', "Reveal"
+            'f', "Flag/Unflag"
+            if context.IsUndoAvailable then 'u', "Undo"
+        ]
 
-    possibleActions
-    |> Seq.map (fun (k, v) -> sprintf "'%c' for %s" k v)
+    availableActions
+    |> List.map (fun (key, action) -> sprintf "[%c] %s" key action)
     |> String.concat ", "
-    |> printfn "Enter action (%s): "
+    |> printf "%s: "
 
-    let choice = Console.ReadKey().KeyChar
+    let choice = Console.ReadKey().KeyChar |> Char.ToLowerInvariant
     printfn ""
 
-    possibleActions
-    |> Seq.tryFind (fst >> (=) choice)
+    availableActions
+    |> List.tryFind (fst >> (=) choice)
     |> Option.map fst
     |> function
-        | Some ('o') -> Open (readLocation inputOptions.IsLocationValid)
-        | Some ('m') -> Mark (readLocation inputOptions.IsLocationValid)
+        | Some ('r') -> Reveal (readValidLocation context.IsLocationValid)
+        | Some ('f') -> Flag (readValidLocation context.IsLocationValid)
         | Some ('u') -> Undo
         | _ ->
-            printfn "Invalid action."
-            readAction inputOptions
+            printfn "Invalid action. Please try again."
+            readPlayerAction context

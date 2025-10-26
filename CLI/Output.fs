@@ -1,14 +1,14 @@
-﻿module private Output
+﻿module Minesweeper.CLI.Output
 
 open System
-open Minesweeper.Board
+open Minesweeper.State
 open Minesweeper.Utils
 
 let private cellRepresentation = function
-    | Closed -> '■'
-    | Marked -> '⨯'
-    | Opened 0 -> ' '
-    | Opened n -> char (int '0' + n)
+    | Hidden -> '■'
+    | Flagged -> '⨯'
+    | Revealed 0 -> ' '
+    | Revealed n -> char (int '0' + n)
 
 let private printHeader width =
     Seq.init width id
@@ -20,20 +20,20 @@ let private printHeader width =
     String.replicate width "-"
     |> printfn "-+%s"
 
-let private printRow board y =
-    board.Field[y, *]
+let private printRow state y =
+    state.Cells[y, *]
     |> Array.map cellRepresentation
     |> String
     |> printfn "%d|%s" y
 
-let printState board =
+let printState state =
     Console.Clear()
 
-    let { Height = height; Width = width } = Board.dimensions board
+    let { Height = height; Width = width } = Board.dimensions state
 
     printHeader width
 
     for y in 0..height-1 do
-        printRow board y
+        printRow state y
 
-    printfn "Marks left: %d" (Board.leftMarksCount board)
+    printfn "Marks left: %d" (Board.countAvailableFlags state)

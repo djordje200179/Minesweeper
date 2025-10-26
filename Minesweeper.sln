@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.10.35013.160
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{6EC3EE1D-3C4E-46DD-8F32-0CC8E7565705}") = "Minesweeper", "Minesweeper\Minesweeper.fsproj", "{4D1D9DDB-5BC1-4FE5-A666-8C1EDEBC8519}"
+Project("{6EC3EE1D-3C4E-46DD-8F32-0CC8E7565705}") = "Core", "Core\Core.fsproj", "{4D1D9DDB-5BC1-4FE5-A666-8C1EDEBC8519}"
 EndProject
 Project("{6EC3EE1D-3C4E-46DD-8F32-0CC8E7565705}") = "GUI", "GUI\GUI.fsproj", "{ABBE4283-0F7D-4FFF-A3F7-EB04E1F57BF9}"
 EndProject

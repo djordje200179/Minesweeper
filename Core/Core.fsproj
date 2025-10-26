@@ -7,8 +7,8 @@
 
   <ItemGroup>
     <Compile Include="Utils.fs" />
-    <Compile Include="Mines.fs" />
-    <Compile Include="Board.fs" />
+    <Compile Include="MineLayout.fs" />
+    <Compile Include="State.fs" />
   </ItemGroup>
 
 </Project>

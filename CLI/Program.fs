@@ -1,35 +1,75 @@
-﻿open Minesweeper.Board
+﻿module Minesweeper.CLI.Program
+
+open Minesweeper.State
 open Minesweeper.Utils
-open Input
-open Output
 open System
 open System.Text
+open Minesweeper.CLI.Output
+open Minesweeper.CLI.Input
 
-let minesCount = 10
-let dimensions = { Height = 10; Width = 10 }
+type GameConfig = {
+    MineCount: int
+    Dimensions: Dimensions
+}
+
+let defaultConfig = {
+    MineCount = 10
+    Dimensions = { Height = 10; Width = 10 }
+}
+
+let private createPlayerActionContext gameState history = {
+    IsLocationValid =
+        gameState
+        |> Board.dimensions
+        |> Dimensions.contains
+
+    IsUndoAvailable =
+        history
+        |> List.isEmpty
+        |> not
+}
+
+let private processPlayerAction gameState history = function
+    | Reveal location ->
+        Board.revealCell location gameState
+        |> Result.map (fun newState -> newState, gameState :: history)
+    | Flag location ->
+        Ok (Board.flagCell location gameState, gameState :: history)
+    | Undo ->
+        match history with
+        | previousState :: rest -> Ok (previousState, rest)
+        | [] -> failwith "No history available"
 
 [<TailCall>]
-let rec run (previousBoards: Board list) board =
-    printState board
+let rec private runGameLoop history currentState =
+    printState currentState
 
-    match Board.leftMarksCount board with
-    | 0 -> Ok ()
-    | _ ->
-        {
-            IsLocationValid = Dimensions.contains (Board.dimensions board)
-            CanUndo = not previousBoards.IsEmpty
-        }
-        |> readAction
-        |> function
-            | Open location -> Board.openCell location board
-            | Mark location -> Ok (Board.markCell location board)
-            | Undo -> previousBoards |> List.head |> Ok
-        |> Result.bind (run (board::previousBoards))
+    if Board.isCleared currentState then Ok()
+    else
+        createPlayerActionContext currentState history
+        |> readPlayerAction
+        |> processPlayerAction currentState history
+        |> Result.bind (fun (newState, newHistory) -> runGameLoop newHistory newState)
 
-Console.OutputEncoding <- Encoding.UTF8
+let private displayGameResult = function
+    | Ok () -> printfn "Congratulations! You've cleared the minefield!"
+    | Error (MineHit location) -> printfn "Boom! You hit a mine at %O. Game over!" location
 
-Board.create dimensions minesCount
-|> run []
-|> function
-    | Ok _ -> printf "You won! You opened all cells without hitting a mine."
-    | Error (MineOpenedError location) -> printf "Game over! You opened the mine at %O." location
+[<EntryPoint>]
+let main argv =
+    Console.OutputEncoding <- Encoding.UTF8
+
+    let config = defaultConfig
+
+    printfn "Welcome to Minesweeper!"
+    printfn "Board: %dx%d with %d mines" 
+        config.Dimensions.Width
+        config.Dimensions.Height
+        config.MineCount
+    printfn ""
+
+    Board.create config.Dimensions config.MineCount
+    |> runGameLoop []
+    |> displayGameResult
+
+    0
