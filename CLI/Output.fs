@@ -1,12 +1,14 @@
 ﻿module private Output
 
 open System
-open Minesweeper.Game
+open Minesweeper.Board
 open Minesweeper.Utils
 
-let private printBoard (board: Board) =
-    let { Height = height; Width = width } = board.Dimensions
-    
+let printState board =
+    Console.Clear()
+
+    let { Height = height; Width = width } = Board.dimensions board
+
     Seq.init width id
     |> Seq.map ((+)(int '0') >> char)
     |> Seq.toArray
@@ -15,7 +17,7 @@ let private printBoard (board: Board) =
     printfn "-+%s" (String.replicate width "-")
 
     for y in 0..height-1 do
-        board.GetRow y
+        Seq.init width (fun x -> Board.getAt { X = x; Y = y } board)
         |> Seq.map (
             function
             | Closed -> '#'
@@ -27,8 +29,4 @@ let private printBoard (board: Board) =
         |> String
         |> printfn "%d|%s" y
 
-let printState board leftMinesCount =
-    Console.Clear()
-    printBoard board
-
-    printfn "Mines left: %d" leftMinesCount
+    printfn "Marks left: %d" (Board.leftMarksCount board)

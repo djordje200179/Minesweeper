@@ -1,47 +1,45 @@
-﻿module private Minesweeper.Mines
+﻿module Minesweeper.Mines
 
 open System
 open Utils
 
 [<Struct>]
-type internal MinefieldCell =
-    | Mine
-    | NearMine of int
-    | Empty
+type MinefieldCell = Empty | Mine
 
 [<Struct>]
-type internal Minefield =
-    | Initialized of minefield: MinefieldCell array2d
-    | Uninitialized of minesCount: int
+type Minefield = Minefield of MinefieldCell array2d
 
 module Minefield =
-    let internal init dimensions avoidPoint minesCount =
+    let inline dimensions (Minefield minefield) = 
+        { Width = Array2D.length2 minefield; Height = Array2D.length1 minefield }
+
+    let inline getAt (Minefield minefield) location = minefield[location.Y, location.X]
+
+    let generate dimensions minesCount avoidPoint =
         let rng = Random()
 
         let mines =
-            Seq.initInfinite (fun _ -> Location.createRandom rng dimensions)
+            Seq.initInfinite (fun _ -> Dimensions.randomLocation rng dimensions)
             |> Seq.filter ((<>) avoidPoint)
             |> Seq.distinct
             |> Seq.take minesCount
-            |> Seq.toList
-    
-        let minefield = Array2D.create dimensions.Height dimensions.Width Empty
-        for mineLocation in mines do
-            minefield[mineLocation.Y, mineLocation.X] <- Mine
-        
-            for neighbouringLocation in Location.getNeighbouring dimensions mineLocation do
-                minefield.GetFromLocation neighbouringLocation
-                |> function
-                    | Mine -> Mine
-                    | NearMine count -> NearMine (count + 1)
-                    | Empty -> NearMine 1
-                |> minefield.SetAtLocation neighbouringLocation
+            |> Set.ofSeq
 
-        Initialized minefield
+        Minefield (Array2D.init dimensions.Height dimensions.Width (fun y x ->
+            if Set.contains { X = x; Y = y } mines
+            then Mine
+            else Empty
+        ))
 
-    let getTotalMinesCount = function
-        | Uninitialized minesCount -> minesCount
-        | Initialized minefield ->
-            minefield
-            |> Seq.cast<MinefieldCell>
-            |> Seq.sumBy ((=) Mine >> Convert.ToInt32)
+    let totalMinesCount (Minefield minefield) =
+        minefield
+        |> Seq.cast<MinefieldCell>
+        |> Seq.sumBy ((=) Mine >> Convert.ToInt32)
+
+    let neighboringMinesCount minefield location =
+        let dimensions = dimensions minefield
+
+        location
+        |> Location.neighbours dimensions
+        |> Seq.map (getAt minefield)
+        |> Seq.sumBy ((=) Mine >> Convert.ToInt32)

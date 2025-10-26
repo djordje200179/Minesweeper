@@ -2,7 +2,6 @@
 
 open System
 open Minesweeper.Utils
-open Minesweeper.Game
 
 [<TailCall>]
 let rec private readRawLocation () =
@@ -24,21 +23,40 @@ let rec private readLocation validityChecker =
         printfn "Invalid location."
         readLocation validityChecker
 
+type UserAction =
+    | Open of Location
+    | Mark of Location
+    | Undo
+
+type InputOptions = {
+    IsLocationValid: Location -> bool
+    CanUndo: bool
+    CanMark: bool
+}
+
 [<TailCall>]
-let rec readAction locationChecker historyExists =
-    [ 
-        ('o', "open");
-        ('m', "mark") 
-    ]
-    |> Seq.append (if historyExists then Seq.singleton ('u', "undo") else Seq.empty)
+let rec readAction inputOptions  =
+    let possibleActions =
+        Seq.empty
+        |> Seq.append (Seq.singleton ('o', "open"))
+        |> Seq.append (if inputOptions.CanMark then Seq.singleton ('m', "mark") else Seq.empty)
+        |> Seq.append (if inputOptions.CanUndo then Seq.singleton ('u', "undo") else Seq.empty)
+
+    possibleActions
     |> Seq.map (fun (k, v) -> sprintf "'%c' for %s" k v)
     |> String.concat ", "
     |> printfn "Enter action (%s): "
 
-    match Console.ReadKey().KeyChar with
-    | 'o' -> Open (readLocation locationChecker)
-    | 'm' -> Mark (readLocation locationChecker)
-    | 'u' when historyExists -> Undo
-    | _ ->
-        printfn "Invalid action."
-        readAction locationChecker historyExists
+    let choice = Console.ReadKey().KeyChar
+    printfn ""
+
+    possibleActions
+    |> Seq.tryFind (fst >> (=) choice)
+    |> Option.map fst
+    |> function
+        | Some ('o') -> Open (readLocation inputOptions.IsLocationValid)
+        | Some ('m') -> Mark (readLocation inputOptions.IsLocationValid)
+        | Some ('u') -> Undo
+        | _ ->
+            printfn "Invalid action."
+            readAction inputOptions
