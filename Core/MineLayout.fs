@@ -7,8 +7,10 @@ open Utils
 type MineLayout = MineLayout of bool array2d
 
 module MineLayout =
-    let inline dimensions (MineLayout layout) = 
-        { Width = Array2D.length2 layout; Height = Array2D.length1 layout }
+    let inline dimensions (MineLayout layout) = { 
+        Width = Array2D.length2 layout
+        Height = Array2D.length1 layout
+    }
 
     let inline hasMine (MineLayout layout) location = layout[location.Y, location.X]
 

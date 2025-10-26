@@ -26,12 +26,15 @@ type RevealError =
     | MineHit of Location
 
 module Board =
-    let inline create dimensions minesCount =
-        { Cells = Array2D.create dimensions.Height dimensions.Width Hidden
-          Mines = Pending minesCount }
+    let inline create dimensions minesCount = {
+        Cells = Array2D.create dimensions.Height dimensions.Width Hidden
+        Mines = Pending minesCount
+    }
 
-    let dimensions state =
-        { Height = Array2D.length1 state.Cells; Width = Array2D.length2 state.Cells }
+    let dimensions state = {
+        Height = Array2D.length1 state.Cells
+        Width = Array2D.length2 state.Cells
+    }
 
     [<TailCall>]
     let rec revealCell location state =
@@ -47,7 +50,6 @@ module Board =
                 let neighbouringMines = MineLayout.countNeighboringMines layout location
 
                 newCells[location.Y, location.X] <- Revealed neighbouringMines
-
                 if neighbouringMines = 0 then
                     location
                     |> Location.neighbours (dimensions state)
@@ -71,15 +73,15 @@ module Board =
 
         { state with Cells = newCells  }
 
-    let countFlags state =
-        state.Cells
-        |> Seq.cast<Cell>
-        |> Seq.sumBy ((=) Flagged >> Convert.ToInt32)
+    let countFlags =
+        _.Cells
+        >> Seq.cast<Cell>
+        >> Seq.sumBy ((=) Flagged >> Convert.ToInt32)
 
-    let countHiddenCells state =
-        state.Cells
-        |> Seq.cast<Cell>
-        |> Seq.sumBy ((=) Hidden >> Convert.ToInt32)
+    let countHiddenCells =
+        _.Cells
+        >> Seq.cast<Cell>
+        >> Seq.sumBy ((=) Hidden >> Convert.ToInt32)
 
     let countMines state =
         match state.Mines with

@@ -29,11 +29,10 @@ let private printRow state y =
 let printState state =
     Console.Clear()
 
-    let { Height = height; Width = width } = Board.dimensions state
+    let dimensions = Board.dimensions state
 
-    printHeader width
-
-    for y in 0..height-1 do
+    printHeader dimensions.Width
+    for y in 0..dimensions.Height-1 do
         printRow state y
 
     printfn "Marks left: %d" (Board.countAvailableFlags state)

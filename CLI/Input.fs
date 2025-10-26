@@ -3,27 +3,32 @@
 open System
 open Minesweeper.Utils
 
-let (|ParsedLocation|InvalidInput|) (input: string) =
-    match input.Split(' ', StringSplitOptions.RemoveEmptyEntries) with
-    | [| y; x |] when Int32.TryParse(y) |> fst && Int32.TryParse(x) |> fst ->
-        ParsedLocation { Y = int y; X = int x }
-    | _ -> InvalidInput
+let private (|ParsedInt|_|): string -> int option =
+    Int32.TryParse
+    >> function
+        | true, int -> Some int
+        | _ -> None
+
+let private (|ParsedLocation|_|): string -> Location option =
+    _.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+    >> function
+        | [| ParsedInt y; ParsedInt x |] -> Some { Y = y; X = x }
+        | _ -> None
 
 [<TailCall>]
 let rec private readLocation () =
-    printf "Enter location (y x):"
-    Console.ReadLine()
-    |> function
-        | ParsedLocation location -> location
-        | InvalidInput -> 
-            printfn "Invalid format."
-            readLocation ()
+    printf "Enter location (y x): "
+    match Console.ReadLine() with
+    | ParsedLocation location -> location
+    | _ -> 
+        printfn "Invalid format."
+        readLocation ()
 
 [<TailCall>]
 let rec private readValidLocation validator =
-    match readLocation () with
-    | location when validator location -> location
-    | _ ->
+    let location = readLocation ()
+    if validator location then location
+    else
         printfn "Invalid location."
         readValidLocation validator
 
