@@ -2,6 +2,8 @@
 open Minesweeper.Utils
 open Input
 open Output
+open System
+open System.Text
 
 let minesCount = 10
 let dimensions = { Height = 10; Width = 10 }
@@ -23,6 +25,8 @@ let rec run (previousBoards: Board list) board =
             | Mark location -> Ok (Board.markCell location board)
             | Undo -> previousBoards |> List.head |> Ok
         |> Result.bind (run (board::previousBoards))
+
+Console.OutputEncoding <- Encoding.UTF8
 
 Board.create dimensions minesCount
 |> run []

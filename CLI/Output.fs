@@ -6,7 +6,7 @@ open Minesweeper.Utils
 
 let private cellRepresentation = function
     | Closed -> '■'
-    | Marked -> '⚑'
+    | Marked -> '⨯'
     | Opened 0 -> ' '
     | Opened n -> char (int '0' + n)
 
