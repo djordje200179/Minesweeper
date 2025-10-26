@@ -44,9 +44,11 @@ module Board =
             let newCells = Array2D.copy state.Cells
 
             let rec floodFill location =
-                newCells[location.Y, location.X] <- Revealed (MineLayout.countNeighboringMines layout location)
+                let neighbouringMines = MineLayout.countNeighboringMines layout location
 
-                if newCells[location.Y, location.X] = Revealed 0 then
+                newCells[location.Y, location.X] <- Revealed neighbouringMines
+
+                if neighbouringMines = 0 then
                     location
                     |> Location.neighbours (dimensions state)
                     |> Seq.filter (fun loc -> newCells[loc.Y, loc.X] = Hidden)
