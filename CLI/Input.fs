@@ -31,7 +31,6 @@ type UserAction =
 type InputOptions = {
     IsLocationValid: Location -> bool
     CanUndo: bool
-    CanMark: bool
 }
 
 [<TailCall>]
@@ -39,7 +38,7 @@ let rec readAction inputOptions  =
     let possibleActions =
         Seq.empty
         |> Seq.append (Seq.singleton ('o', "open"))
-        |> Seq.append (if inputOptions.CanMark then Seq.singleton ('m', "mark") else Seq.empty)
+        |> Seq.append (Seq.singleton ('m', "mark"))
         |> Seq.append (if inputOptions.CanUndo then Seq.singleton ('u', "undo") else Seq.empty)
 
     possibleActions

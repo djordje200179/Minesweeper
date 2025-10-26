@@ -21,7 +21,7 @@ let private printHeader width =
     |> printfn "-+%s"
 
 let private printRow board y =
-    (Board.field board)[y, *]
+    board.Field[y, *]
     |> Array.map cellRepresentation
     |> String
     |> printfn "%d|%s" y

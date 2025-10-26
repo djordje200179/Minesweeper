@@ -16,14 +16,11 @@ let rec run (previousBoards: Board list) board =
         {
             IsLocationValid = Dimensions.contains (Board.dimensions board)
             CanUndo = not previousBoards.IsEmpty
-            CanMark = board.IsInitialized
         }
         |> readAction
         |> function
             | Open location -> Board.openCell location board
-            | Mark location ->
-                Board.markCell location board
-                |> Result.mapError (fun e -> failwith "unreachable")
+            | Mark location -> Ok (Board.markCell location board)
             | Undo -> previousBoards |> List.head |> Ok
         |> Result.bind (run (board::previousBoards))
 
