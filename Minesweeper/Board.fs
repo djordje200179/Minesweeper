@@ -22,6 +22,8 @@ type MineOpenedError = MineOpenedError of Location
 type BoardUnitializedError = BoardUnitializedError
 
 module Board =
+    let inline private emptyField dimensions = Array2D.create dimensions.Height dimensions.Width Closed
+
     let inline create dimensions minesCount = Uninitialized (dimensions, minesCount)
 
     let dimensions = function
@@ -33,7 +35,7 @@ module Board =
         | Initialized (_, visibleCells) -> visibleCells[location.Y, location.X]
 
     let field = function
-        | Uninitialized (_, _) -> Array2D.create 0 0 Closed
+        | Uninitialized (dimensions, _) -> emptyField dimensions
         | Initialized (_, visibleCells) -> visibleCells
 
     [<TailCall>]
@@ -41,8 +43,7 @@ module Board =
         match board with
         | Uninitialized (dimensions, minesCount) ->
             let minefield = Minefield.generate dimensions minesCount location
-            let emptyField = Array2D.create dimensions.Height dimensions.Width Closed
-            openCell location (Initialized (minefield, emptyField))
+            openCell location (Initialized (minefield, (emptyField dimensions)))
         | Initialized (minefield, _) when (Minefield.getAt minefield location).IsMine -> Error (MineOpenedError location)
         | Initialized (minefield, field) ->
             let newField = Array2D.copy field

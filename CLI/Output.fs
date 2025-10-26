@@ -4,29 +4,36 @@ open System
 open Minesweeper.Board
 open Minesweeper.Utils
 
-let printState board =
-    Console.Clear()
+let private cellRepresentation = function
+    | Closed -> '■'
+    | Marked -> '⚑'
+    | Opened 0 -> ' '
+    | Opened n -> char (int '0' + n)
 
-    let { Height = height; Width = width } = Board.dimensions board
-
+let private printHeader width =
     Seq.init width id
     |> Seq.map ((+)(int '0') >> char)
     |> Seq.toArray
     |> String
     |> printfn " |%s"
-    printfn "-+%s" (String.replicate width "-")
+    
+    String.replicate width "-"
+    |> printfn "-+%s"
+
+let private printRow board y =
+    (Board.field board)[y, *]
+    |> Array.map cellRepresentation
+    |> String
+    |> printfn "%d|%s" y
+
+let printState board =
+    Console.Clear()
+
+    let { Height = height; Width = width } = Board.dimensions board
+
+    printHeader width
 
     for y in 0..height-1 do
-        Seq.init width (fun x -> Board.getAt { X = x; Y = y } board)
-        |> Seq.map (
-            function
-            | Closed -> '#'
-            | Marked -> '+'
-            | Opened 0 -> ' '
-            | Opened n -> char (int '0' + n)
-        )
-        |> Seq.toArray
-        |> String
-        |> printfn "%d|%s" y
+        printRow board y
 
     printfn "Marks left: %d" (Board.leftMarksCount board)
