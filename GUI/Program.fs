@@ -9,7 +9,7 @@ open Avalonia.FuncUI
 open Avalonia.FuncUI.DSL
 open Avalonia.Layout
 
-let createMainView () = Component(fun ctx ->
+let createMainView () = Component(fun _ ->
     DockPanel.create [
         DockPanel.children [
             TextBlock.create [

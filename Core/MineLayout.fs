@@ -3,16 +3,15 @@
 open System
 open Utils
 
-[<Struct>]
 type MineLayout = MineLayout of bool array2d
 
 module MineLayout =
-    let inline dimensions (MineLayout layout) = { 
+    let dimensions (MineLayout layout) = {
         Width = Array2D.length2 layout
         Height = Array2D.length1 layout
     }
 
-    let inline hasMine (MineLayout layout) location = layout[location.Y, location.X]
+    let hasMine (MineLayout layout) location = layout[location.Y, location.X]
 
     let generate dimensions minesCount avoidPoint =
         let rng = Random()

@@ -56,7 +56,7 @@ let private displayGameResult = function
     | Error (MineHit location) -> printfn "Boom! You hit a mine at %O. Game over!" location
 
 [<EntryPoint>]
-let main argv =
+let main _ =
     Console.OutputEncoding <- Encoding.UTF8
 
     let config = defaultConfig

@@ -1,6 +1,5 @@
 ﻿module Minesweeper.State
 
-open System
 open Utils
 open MineLayout
 
@@ -10,23 +9,20 @@ type Cell =
     | Flagged
     | Revealed of neighboringMines: int
 
-[<Struct>]
 type MinePlacement =
     | Pending of minesCount: int
     | Placed of layout: MineLayout
 
-[<Struct>]
 type Board = { 
     Cells: Cell array2d
     Mines: MinePlacement
 }
 
-[<Struct>]
 type RevealError =
     | MineHit of Location
 
 module Board =
-    let inline create dimensions minesCount = {
+    let create dimensions minesCount = {
         Cells = Array2D.create dimensions.Height dimensions.Width Hidden
         Mines = Pending minesCount
     }
@@ -76,17 +72,21 @@ module Board =
     let countFlags =
         _.Cells
         >> Seq.cast<Cell>
-        >> Seq.sumBy ((=) Flagged >> Convert.ToInt32)
+        >> Seq.sumBy (function
+            | Flagged -> 1
+            | _ -> 0)
 
     let countHiddenCells =
         _.Cells
         >> Seq.cast<Cell>
-        >> Seq.sumBy ((=) Hidden >> Convert.ToInt32)
+        >> Seq.sumBy (function
+            | Hidden -> 1
+            | _ -> 0)
 
     let countMines state =
         match state.Mines with
         | Pending minesCount -> minesCount
         | Placed layout -> MineLayout.countTotalMines layout
 
-    let inline countAvailableFlags state = countMines state - countFlags state
-    let inline isCleared state = countAvailableFlags state = countHiddenCells state
+    let countAvailableFlags state = countMines state - countFlags state
+    let isCleared state = countAvailableFlags state = countHiddenCells state

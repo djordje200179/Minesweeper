@@ -13,9 +13,9 @@ type Dimensions =
     override this.ToString() = $"({this.Height} X {this.Width})"
 
 module Dimensions =
-    let inline area dimensions = dimensions.Height * dimensions.Width
+    let area dimensions = dimensions.Height * dimensions.Width
 
-    let inline randomLocation (rng: Random) dimensions =
+    let randomLocation (rng: Random) dimensions =
         { Y = rng.Next dimensions.Height; X = rng.Next dimensions.Width }
 
     let contains dimensions location =

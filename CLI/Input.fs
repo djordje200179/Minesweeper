@@ -59,13 +59,10 @@ let rec readPlayerAction context  =
     let choice = Console.ReadKey().KeyChar |> Char.ToLowerInvariant
     printfn ""
 
-    availableActions
-    |> List.tryFind (fst >> (=) choice)
-    |> Option.map fst
-    |> function
-        | Some ('r') -> Reveal (readValidLocation context.IsLocationValid)
-        | Some ('f') -> Flag (readValidLocation context.IsLocationValid)
-        | Some ('u') -> Undo
-        | _ ->
-            printfn "Invalid action. Please try again."
-            readPlayerAction context
+    match choice with
+    | 'r' -> Reveal (readValidLocation context.IsLocationValid)
+    | 'f' -> Flag (readValidLocation context.IsLocationValid)
+    | 'u' when context.IsUndoAvailable -> Undo
+    | _ ->
+        printfn "Invalid action. Please try again."
+        readPlayerAction context

@@ -2,7 +2,6 @@
 
 open System
 open Minesweeper.State
-open Minesweeper.Utils
 
 let private cellRepresentation = function
     | Hidden -> '■'
