@@ -13,7 +13,7 @@ module MineLayout =
 
     let hasMine (MineLayout layout) location = layout[location.Y, location.X]
 
-    let generate dimensions minesCount avoidPoint =
+    let internal generate dimensions minesCount avoidPoint =
         let rng = Random()
 
         let mines =
@@ -23,8 +23,8 @@ module MineLayout =
             |> Seq.take minesCount
             |> Set.ofSeq
 
-        MineLayout (Array2D.init 
-            dimensions.Height dimensions.Width 
+        MineLayout (Array2D.init
+            dimensions.Height dimensions.Width
             (fun y x -> Set.contains { X = x; Y = y } mines)
         )
 

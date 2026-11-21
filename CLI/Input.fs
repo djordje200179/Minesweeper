@@ -71,5 +71,5 @@ let rec readPlayerAction context  =
         | Some (_, _, FlagChoice) -> Flag (readValidLocation context.IsLocationValid)
         | Some (_, _, UndoChoice) -> Undo
         | None ->
-        printfn "Invalid action. Please try again."
-        readPlayerAction context
+            printfn "Invalid action. Please try again."
+            readPlayerAction context

@@ -51,6 +51,10 @@ let rec private runGameLoop history currentState =
         |> processPlayerAction currentState history
         |> Result.bind (fun (newState, newHistory) -> runGameLoop newHistory newState)
 
+let private displayConfigurationError = function
+    | InvalidDimensions dimensions -> eprintfn "Invalid dimensions %O: both must be positive." dimensions
+    | InvalidMineCount count -> eprintfn "Invalid mine count %d: must be between 0 and board area - 1." count
+
 let private displayGameResult = function
     | Ok () -> printfn "Congratulations! You've cleared the minefield!"
     | Error (MineHit location) -> printfn "Boom! You hit a mine at %O. Game over!" location
@@ -69,7 +73,9 @@ let main _ =
     printfn ""
 
     Board.create config.Dimensions config.MineCount
-    |> runGameLoop []
-    |> displayGameResult
-
-    0
+    |> Result.map (runGameLoop [] >> displayGameResult)
+    |> function
+        | Ok () -> 0
+        | Error error ->
+            displayConfigurationError error
+            1

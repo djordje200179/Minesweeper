@@ -18,14 +18,24 @@ type Board = {
     Mines: MinePlacement
 }
 
+type BoardConfigurationError =
+    | InvalidDimensions of Dimensions
+    | InvalidMineCount of int
+
 type RevealError =
     | MineHit of Location
 
 module Board =
-    let create dimensions minesCount = {
-        Cells = Array2D.create dimensions.Height dimensions.Width Hidden
-        Mines = Pending minesCount
-    }
+    let create dimensions minesCount =
+        if dimensions.Height <= 0 || dimensions.Width <= 0 then
+            Error (InvalidDimensions dimensions)
+        elif minesCount < 0 || int64 minesCount >= int64 dimensions.Height * int64 dimensions.Width then
+            Error (InvalidMineCount minesCount)
+        else
+            Ok {
+                Cells = Array2D.create dimensions.Height dimensions.Width Hidden
+                Mines = Pending minesCount
+            }
 
     let dimensions state = {
         Height = Array2D.length1 state.Cells
