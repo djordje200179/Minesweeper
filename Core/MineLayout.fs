@@ -15,13 +15,9 @@ module MineLayout =
 
     let internal generate dimensions minesCount avoidPoint =
         let mines =
-            seq {
-                for y in 0 .. dimensions.Height - 1 do
-                    for x in 0 .. dimensions.Width - 1 do
-                        let location = { Y = y; X = x }
-                        if location <> avoidPoint then
-                            yield location
-            }
+            Seq.allPairs [0 .. dimensions.Height - 1] [0 .. dimensions.Width - 1]
+            |> Seq.map (fun (y, x) -> { Y = y; X = x })
+            |> Seq.filter ((<>) avoidPoint)
             |> Seq.randomSample minesCount
             |> Set.ofSeq
 
