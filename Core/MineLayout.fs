@@ -3,7 +3,7 @@
 open System
 open Utils
 
-type MineLayout = MineLayout of bool array2d
+type MineLayout = private MineLayout of bool array2d
 
 module MineLayout =
     let dimensions (MineLayout layout) = {

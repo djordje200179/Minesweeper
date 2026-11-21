@@ -2,6 +2,7 @@
 
 open System
 open Minesweeper.State
+open Minesweeper.Utils
 
 let private cellRepresentation = function
     | Hidden -> '■'
@@ -20,8 +21,8 @@ let private printHeader width =
     |> printfn "-+%s"
 
 let private printRow state y =
-    state.Cells[y, *]
-    |> Array.map cellRepresentation
+    Array.init (Board.dimensions state).Width (fun x ->
+        Board.cellAt { Y = y; X = x } state |> cellRepresentation)
     |> String
     |> printfn "%d|%s" y
 

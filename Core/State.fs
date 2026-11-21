@@ -13,7 +13,7 @@ type MinePlacement =
     | Pending of minesCount: int
     | Placed of layout: MineLayout
 
-type Board = { 
+type Board = private {
     Cells: Cell array2d
     Mines: MinePlacement
 }
@@ -41,6 +41,8 @@ module Board =
         Height = Array2D.length1 state.Cells
         Width = Array2D.length2 state.Cells
     }
+
+    let cellAt location state = state.Cells[location.Y, location.X]
 
     [<TailCall>]
     let rec revealCell location state =
