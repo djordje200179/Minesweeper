@@ -37,6 +37,11 @@ type PlayerAction =
     | Flag of Location
     | Undo
 
+type private ActionChoice =
+    | RevealChoice
+    | FlagChoice
+    | UndoChoice
+
 type ActionContext = {
     IsLocationValid: Location -> bool
     IsUndoAvailable: bool
@@ -46,23 +51,25 @@ type ActionContext = {
 let rec readPlayerAction context  =
     let availableActions =
         [ 
-            'r', "Reveal"
-            'f', "Flag/Unflag"
-            if context.IsUndoAvailable then 'u', "Undo"
+            'r', "Reveal", RevealChoice
+            'f', "Flag/Unflag", FlagChoice
+            if context.IsUndoAvailable then 'u', "Undo", UndoChoice
         ]
 
     availableActions
-    |> List.map (fun (key, action) -> sprintf "[%c] %s" key action)
+    |> List.map (fun (key, label, _) -> sprintf "[%c] %s" key label)
     |> String.concat ", "
     |> printf "%s: "
 
     let choice = Console.ReadKey().KeyChar |> Char.ToLowerInvariant
     printfn ""
 
-    match choice with
-    | 'r' -> Reveal (readValidLocation context.IsLocationValid)
-    | 'f' -> Flag (readValidLocation context.IsLocationValid)
-    | 'u' when context.IsUndoAvailable -> Undo
-    | _ ->
+    availableActions
+    |> List.tryFind (fun (key, _, _) -> key = choice)
+    |> function
+        | Some (_, _, RevealChoice) -> Reveal (readValidLocation context.IsLocationValid)
+        | Some (_, _, FlagChoice) -> Flag (readValidLocation context.IsLocationValid)
+        | Some (_, _, UndoChoice) -> Undo
+        | None ->
         printfn "Invalid action. Please try again."
         readPlayerAction context
