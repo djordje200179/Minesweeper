@@ -1,7 +1,5 @@
 ﻿module Minesweeper.Utils
 
-open System
-
 [<Struct>]
 type Location = 
     { Y: int; X: int }
@@ -14,9 +12,6 @@ type Dimensions =
 
 module Dimensions =
     let area dimensions = dimensions.Height * dimensions.Width
-
-    let randomLocation (rng: Random) dimensions =
-        { Y = rng.Next dimensions.Height; X = rng.Next dimensions.Width }
 
     let contains dimensions location =
         location.Y >= 0 && location.Y < dimensions.Height &&

@@ -14,13 +14,15 @@ module MineLayout =
     let hasMine (MineLayout layout) location = layout[location.Y, location.X]
 
     let internal generate dimensions minesCount avoidPoint =
-        let rng = Random()
-
         let mines =
-            Seq.initInfinite (fun _ -> Dimensions.randomLocation rng dimensions)
-            |> Seq.filter ((<>) avoidPoint)
-            |> Seq.distinct
-            |> Seq.take minesCount
+            seq {
+                for y in 0 .. dimensions.Height - 1 do
+                    for x in 0 .. dimensions.Width - 1 do
+                        let location = { Y = y; X = x }
+                        if location <> avoidPoint then
+                            yield location
+            }
+            |> Seq.randomSample minesCount
             |> Set.ofSeq
 
         MineLayout (Array2D.init
