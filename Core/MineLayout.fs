@@ -13,7 +13,10 @@ module MineLayout =
 
     let hasMine (MineLayout layout) location = layout[location.Y, location.X]
 
-    let internal generate dimensions minesCount avoidPoint =
+    let generate dimensions minesCount avoidPoint =
+        if not (Dimensions.contains dimensions avoidPoint) then
+            invalidArg (nameof avoidPoint) "Must be inside the board."
+
         let mines =
             Seq.allPairs [0 .. dimensions.Height - 1] [0 .. dimensions.Width - 1]
             |> Seq.map (fun (y, x) -> { Y = y; X = x })
