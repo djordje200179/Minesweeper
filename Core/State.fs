@@ -85,16 +85,14 @@ module Board =
     let countFlags =
         _.Cells
         >> Seq.cast<Cell>
-        >> Seq.sumBy (function
-            | Flagged -> 1
-            | _ -> 0)
+        >> Seq.filter ((=) Flagged)
+        >> Seq.length
 
     let countHiddenCells =
         _.Cells
         >> Seq.cast<Cell>
-        >> Seq.sumBy (function
-            | Hidden -> 1
-            | _ -> 0)
+        >> Seq.filter ((=) Hidden)
+        >> Seq.length
 
     let countMines state =
         match state.Mines with
