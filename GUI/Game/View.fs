@@ -153,25 +153,31 @@ let createMainView () =
             resultDismissed.Set false
             game.Set (createGame ())
 
+        let updateBoard current board =
+            if board <> current.Board then
+                let outcome = if Board.isCleared board then Won else Playing
+                game.Set { Board = board; Outcome = outcome; History = current.Board :: current.History }
+
         let revealCell location =
             let current = game.Current
             match current.Outcome with
             | Playing ->
                 match Board.revealCell location current.Board with
-                | Ok board ->
-                    let outcome = if Board.isCleared board then Won else Playing
-                    game.Set { current with Board = board; Outcome = outcome }
+                | Ok board -> updateBoard current board
                 | Error (MineHit hit) ->
                     game.Set { current with Outcome = Lost hit }
             | _ -> ()
 
         let flagCell location =
             let current = game.Current
-            match current.Outcome, Board.cellAt location current.Board with
-            | Playing, (Hidden | Flagged) ->
-                let board = Board.flagCell location current.Board
-                let outcome = if Board.isCleared board then Won else Playing
-                game.Set { current with Board = board; Outcome = outcome }
+            if current.Outcome = Playing then
+                Board.flagCell location current.Board |> updateBoard current
+
+        let undo () =
+            let current = game.Current
+            match current.Outcome, current.History with
+            | Playing, board :: history ->
+                game.Set { current with Board = board; History = history }
             | _ -> ()
 
         let isPlaying = game.Current.Outcome = Playing
@@ -196,19 +202,34 @@ let createMainView () =
                                         TextBlock.horizontalAlignment HorizontalAlignment.Center
                                         TextBlock.text "Left click to reveal  ·  Right click to flag"
                                     ]
-                                    Button.create [
-                                        Button.width 150.0
-                                        Button.height 42.0
-                                        Button.horizontalAlignment HorizontalAlignment.Center
-                                        Button.background Colors.accent
-                                        Button.foreground Colors.accentText
-                                        Button.borderThickness 0
-                                        Button.fontSize 15.0
-                                        Button.fontWeight FontWeight.SemiBold
-                                        Button.horizontalContentAlignment HorizontalAlignment.Center
-                                        Button.verticalContentAlignment VerticalAlignment.Center
-                                        Button.content "New game"
-                                        Button.onClick (fun _ -> newGame ())
+                                    StackPanel.create [
+                                        StackPanel.orientation Orientation.Horizontal
+                                        StackPanel.horizontalAlignment HorizontalAlignment.Center
+                                        StackPanel.spacing 12.0
+                                        StackPanel.children [
+                                            Button.create [
+                                                Button.width 150.0
+                                                Button.height 42.0
+                                                Button.background Colors.accent
+                                                Button.foreground Colors.accentText
+                                                Button.borderThickness 0
+                                                Button.fontSize 15.0
+                                                Button.fontWeight FontWeight.SemiBold
+                                                Button.horizontalContentAlignment HorizontalAlignment.Center
+                                                Button.verticalContentAlignment VerticalAlignment.Center
+                                                Button.content "New game"
+                                                Button.onClick (fun _ -> newGame ())
+                                            ]
+                                            Button.create [
+                                                Button.width 150.0
+                                                Button.height 42.0
+                                                Button.horizontalContentAlignment HorizontalAlignment.Center
+                                                Button.verticalContentAlignment VerticalAlignment.Center
+                                                Button.content "Undo"
+                                                Button.isEnabled (isPlaying && not (List.isEmpty game.Current.History))
+                                                Button.onClick (fun _ -> undo ())
+                                            ]
+                                        ]
                                     ]
                             ]
                         ]
