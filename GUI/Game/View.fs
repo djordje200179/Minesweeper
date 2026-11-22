@@ -160,25 +160,21 @@ let createMainView () =
 
         let revealCell location =
             let current = game.Current
-            match current.Outcome with
-            | Playing ->
-                match Board.revealCell location current.Board with
-                | Ok board -> updateBoard current board
-                | Error (MineHit hit) ->
-                    game.Set { current with Outcome = Lost hit }
-            | _ -> ()
+            match Board.revealCell location current.Board with
+            | Ok board -> updateBoard current board
+            | Error (MineHit hit) ->
+                game.Set { current with Outcome = Lost hit }
 
         let flagCell location =
             let current = game.Current
-            if current.Outcome = Playing then
-                Board.flagCell location current.Board |> updateBoard current
+            Board.flagCell location current.Board |> updateBoard current
 
         let undo () =
             let current = game.Current
-            match current.Outcome, current.History with
-            | Playing, board :: history ->
+            match current.History with
+            | board :: history ->
                 game.Set { current with Board = board; History = history }
-            | _ -> ()
+            | [] -> ()
 
         let isPlaying = game.Current.Outcome = Playing
 
