@@ -1,6 +1,5 @@
 ﻿module Minesweeper.MineLayout
 
-open System
 open Utils
 
 type MineLayout = private MineLayout of bool array2d
@@ -22,19 +21,19 @@ module MineLayout =
             |> Seq.map (fun (y, x) -> { Y = y; X = x })
             |> Seq.filter ((<>) avoidPoint)
             |> Seq.randomSample minesCount
-            |> Set.ofSeq
 
-        MineLayout (Array2D.init
-            dimensions.Height dimensions.Width
-            (fun y x -> Set.contains { X = x; Y = y } mines)
-        )
+        let layout = Array2D.zeroCreate dimensions.Height dimensions.Width
+        for mine in mines do
+            layout[mine.Y, mine.X] <- true
+        MineLayout layout
 
     let countTotalMines (MineLayout layout) =
         layout
         |> Seq.cast<bool>
-        |> Seq.sumBy Convert.ToInt32
+        |> Seq.filter id
+        |> Seq.length
 
     let countNeighboringMines layout =
         Location.neighbours (dimensions layout)
-        >> Seq.map (hasMine layout)
-        >> Seq.sumBy Convert.ToInt32
+        >> Seq.filter (hasMine layout)
+        >> Seq.length
