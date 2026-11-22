@@ -1,6 +1,7 @@
 module Minesweeper.GUI.Game.State
 
 open Minesweeper.State
+open Minesweeper.GameSession
 open Minesweeper.Utils
 
 type GameOutcome =
@@ -9,9 +10,8 @@ type GameOutcome =
     | Lost of Location
 
 type Game = {
-    Board: Board
+    Session: GameSession
     Outcome: GameOutcome
-    History: Board list
 }
 
 let createGame () =
@@ -19,4 +19,4 @@ let createGame () =
         Board.create { Height = 9; Width = 9 } 10
         |> Result.defaultWith (fun error -> failwithf "Invalid game configuration: %A" error)
 
-    { Board = board; Outcome = Playing; History = [] }
+    { Session = GameSession.create board; Outcome = Playing }

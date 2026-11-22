@@ -11,6 +11,7 @@ open Avalonia.Media
 open Minesweeper.GUI
 open Minesweeper.GUI.Game.State
 open Minesweeper.State
+open Minesweeper.GameSession
 open Minesweeper.Utils
 
 module private GameColors =
@@ -153,30 +154,29 @@ let createMainView () =
             resultDismissed.Set false
             game.Set (createGame ())
 
-        let updateBoard current board =
-            if board <> current.Board then
-                let outcome = if Board.isCleared board then Won else Playing
-                game.Set { Board = board; Outcome = outcome; History = current.Board :: current.History }
+        let updateSession current session =
+            let outcome = if Board.isCleared session.Board then Won else Playing
+            game.Set { current with Session = session; Outcome = outcome }
 
         let revealCell location =
             let current = game.Current
-            match Board.revealCell location current.Board with
-            | Ok board -> updateBoard current board
+            match GameSession.revealCell location current.Session with
+            | Ok session -> updateSession current session
             | Error (MineHit hit) ->
                 game.Set { current with Outcome = Lost hit }
 
         let flagCell location =
             let current = game.Current
-            Board.flagCell location current.Board |> updateBoard current
+            GameSession.flagCell location current.Session |> updateSession current
 
         let undo () =
             let current = game.Current
-            match current.History with
-            | board :: history ->
-                game.Set { current with Board = board; History = history }
-            | [] -> ()
+            match GameSession.undo current.Session with
+            | Some session -> game.Set { current with Session = session }
+            | None -> ()
 
         let isPlaying = game.Current.Outcome = Playing
+        let board = game.Current.Session.Board
 
         Grid.create [
             Grid.children [
@@ -190,8 +190,8 @@ let createMainView () =
                             StackPanel.verticalAlignment VerticalAlignment.Center
                             StackPanel.spacing 14.0
                             StackPanel.children [
-                                    headerView game.Current.Board
-                                    boardView game.Current.Board isPlaying revealCell flagCell
+                                    headerView board
+                                    boardView board isPlaying revealCell flagCell
                                     TextBlock.create [
                                         TextBlock.fontSize 13.0
                                         TextBlock.foreground Colors.textMuted
@@ -222,7 +222,7 @@ let createMainView () =
                                                 Button.horizontalContentAlignment HorizontalAlignment.Center
                                                 Button.verticalContentAlignment VerticalAlignment.Center
                                                 Button.content "Undo"
-                                                Button.isEnabled (isPlaying && not (List.isEmpty game.Current.History))
+                                                Button.isEnabled (isPlaying && GameSession.canUndo game.Current.Session)
                                                 Button.onClick (fun _ -> undo ())
                                             ]
                                         ]

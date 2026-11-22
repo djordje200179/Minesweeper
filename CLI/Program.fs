@@ -1,6 +1,7 @@
 ﻿module Minesweeper.CLI.Program
 
 open Minesweeper.State
+open Minesweeper.GameSession
 open Minesweeper.Utils
 open System
 open System.Text
@@ -17,39 +18,36 @@ let defaultConfig = {
     Dimensions = { Height = 10; Width = 10 }
 }
 
-let private createPlayerActionContext gameState history = {
+let private createPlayerActionContext session = {
     IsLocationValid =
-        gameState
+        session.Board
         |> Board.dimensions
         |> Dimensions.contains
 
-    IsUndoAvailable =
-        history
-        |> List.isEmpty
-        |> not
+    IsUndoAvailable = GameSession.canUndo session
 }
 
-let private processPlayerAction gameState history = function
+let private processPlayerAction session = function
     | Reveal location ->
-        Board.revealCell location gameState
-        |> Result.map (fun newState -> newState, (if newState = gameState then history else gameState :: history))
+        GameSession.revealCell location session
     | Flag location ->
-        Ok (Board.flagCell location gameState, gameState :: history)
+        Ok (GameSession.flagCell location session)
     | Undo ->
-        match history with
-        | previousState :: rest -> Ok (previousState, rest)
-        | [] -> failwith "No history available"
+        match GameSession.undo session with
+        | Some previous -> Ok previous
+        | None -> failwith "No history available"
 
 [<TailCall>]
-let rec private runGameLoop history currentState =
-    printState currentState
+let rec private runGameLoop session =
+    let board = session.Board
+    printState board
 
-    if Board.isCleared currentState then Ok()
+    if Board.isCleared board then Ok()
     else
-        createPlayerActionContext currentState history
+        createPlayerActionContext session
         |> readPlayerAction
-        |> processPlayerAction currentState history
-        |> Result.bind (fun (newState, newHistory) -> runGameLoop newHistory newState)
+        |> processPlayerAction session
+        |> Result.bind runGameLoop
 
 let private displayConfigurationError = function
     | InvalidDimensions dimensions -> eprintfn "Invalid dimensions %O: both must be positive." dimensions
@@ -73,7 +71,9 @@ let main _ =
     printfn ""
 
     Board.create config.Dimensions config.MineCount
-    |> Result.map (runGameLoop [] >> displayGameResult)
+    |> Result.map GameSession.create
+    |> Result.map runGameLoop
+    |> Result.map displayGameResult
     |> function
         | Ok () -> 0
         | Error error ->
