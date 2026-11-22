@@ -32,7 +32,7 @@ let private createPlayerActionContext gameState history = {
 let private processPlayerAction gameState history = function
     | Reveal location ->
         Board.revealCell location gameState
-        |> Result.map (fun newState -> newState, gameState :: history)
+        |> Result.map (fun newState -> newState, (if newState = gameState then history else gameState :: history))
     | Flag location ->
         Ok (Board.flagCell location gameState, gameState :: history)
     | Undo ->

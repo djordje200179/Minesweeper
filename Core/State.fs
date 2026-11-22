@@ -47,6 +47,7 @@ module Board =
     [<TailCall>]
     let rec revealCell location state =
         match state.Mines with
+        | _ when cellAt location state <> Hidden -> Ok state
         | Pending minesCount ->
             let layout = MineLayout.generate (dimensions state) minesCount location
             revealCell location { state with Mines = Placed layout }

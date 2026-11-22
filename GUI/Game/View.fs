@@ -155,8 +155,8 @@ let createMainView () =
 
         let revealCell location =
             let current = game.Current
-            match current.Outcome, Board.cellAt location current.Board with
-            | Playing, Hidden ->
+            match current.Outcome with
+            | Playing ->
                 match Board.revealCell location current.Board with
                 | Ok board ->
                     let outcome = if Board.isCleared board then Won else Playing
