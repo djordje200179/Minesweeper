@@ -2,32 +2,17 @@
 
 open Avalonia
 open Avalonia.Controls.ApplicationLifetimes
-open Avalonia.Themes.Fluent
 open Avalonia.FuncUI.Hosts
-open Avalonia.Controls
-open Avalonia.FuncUI
-open Avalonia.FuncUI.DSL
-open Avalonia.Layout
-
-let createMainView () = Component(fun _ ->
-    DockPanel.create [
-        DockPanel.children [
-            TextBlock.create [
-                TextBlock.dock Dock.Top
-                TextBlock.fontSize 48.0
-                TextBlock.verticalAlignment VerticalAlignment.Center
-                TextBlock.horizontalAlignment HorizontalAlignment.Center
-                TextBlock.text "Minesweeper"
-            ]
-        ]
-    ]
-)
+open Avalonia.Themes.Fluent
+open Minesweeper.GUI.Game
 
 type MainWindow() =
     inherit HostWindow()
     do
         base.Title <- "Minesweeper"
-        base.Content <- createMainView ()
+        base.Width <- 500.0
+        base.Height <- 720.0
+        base.Content <- View.createMainView ()
 
 type App() =
     inherit Application()

@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="Colors.fs" />
+    <Compile Include="Game\State.fs" />
+    <Compile Include="Game\ResultView.fs" />
+    <Compile Include="Game\View.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
