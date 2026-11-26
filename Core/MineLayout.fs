@@ -4,14 +4,20 @@ open Geometry
 
 type MineLayout = private MineLayout of bool array2d
 
+type MineLayoutConfigurationError =
+    | EmptyLayout
+    | NonZeroBasedLayout
+
 module MineLayout =
     let create layout =
         if Array2D.length1 layout = 0 || Array2D.length2 layout = 0 then
-            invalidArg (nameof layout) "Dimensions must be positive."
-        if layout.GetLowerBound(0) <> 0 || layout.GetLowerBound(1) <> 0 then
-            invalidArg (nameof layout) "Array indices must start at zero."
-
-        MineLayout (Array2D.copy layout)
+            Error EmptyLayout
+        elif layout.GetLowerBound(0) <> 0 || layout.GetLowerBound(1) <> 0 then
+            Error NonZeroBasedLayout
+        else
+            assert (layout |> Seq.cast<bool> |> Seq.contains true)
+            assert (layout |> Seq.cast<bool> |> Seq.contains false)
+            Ok (MineLayout (Array2D.copy layout))
 
     let dimensions (MineLayout layout) = {
         Width = Array2D.length2 layout
@@ -21,8 +27,8 @@ module MineLayout =
     let hasMine (MineLayout layout) location = layout[location.Y, location.X]
 
     let generate dimensions minesCount avoidPoint =
-        if not (Dimensions.contains dimensions avoidPoint) then
-            invalidArg (nameof avoidPoint) "Must be inside the board."
+        assert (Dimensions.contains dimensions avoidPoint)
+        assert (minesCount > 0 && minesCount < Dimensions.area dimensions)
 
         let mines =
             Seq.allPairs [0 .. dimensions.Height - 1] [0 .. dimensions.Width - 1]

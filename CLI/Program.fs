@@ -36,7 +36,7 @@ let rec private runGameLoop board =
 
 let private displayConfigurationError = function
     | InvalidDimensions dimensions -> eprintfn "Invalid dimensions %O: both must be positive." dimensions
-    | InvalidMineCount count -> eprintfn "Invalid mine count %d: must be between 0 and board area - 1." count
+    | InvalidMineCount count -> eprintfn "Invalid mine count %d: must be between 1 and board area - 1." count
 
 let private displayGameResult = function
     | Ok () -> printfn "Congratulations! You've cleared the minefield!"

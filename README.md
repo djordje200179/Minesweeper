@@ -1,6 +1,6 @@
 # Minesweeper
 
-An F# Minesweeper game with command-line and graphical interfaces.
+An F# Minesweeper game with command-line and graphical interfaces. Every board requires at least one mine and one safe cell.
 
 ## Requirements
 
@@ -41,6 +41,8 @@ dotnet test Core.Tests
 
 ## Fixed layouts
 
-`MineLayout.create` accepts a non-empty, zero-based 2D Boolean array (`true` for a mine). Pass the result to `Board.fromLayout` to create a board.
+`MineLayout.create` accepts a 2D Boolean array (`true` for a mine) and returns an error if it is empty or non-zero-based. The array must contain at least one mine and one safe cell; these preconditions are asserted only when assertions are enabled, normally in Debug builds. Pass a successfully created layout to `Board.fromLayout` to create a board.
 
-Unlike a randomly generated board, a fixed layout can have a mine at the first revealed cell. An all-mine layout is allowed and is considered cleared because it has no safe cells to reveal.
+Unlike a randomly generated board, a fixed layout can have a mine at the first revealed cell.
+
+When calling `MineLayout.generate` directly, supply a valid mine count and an in-bounds cell to avoid. These preconditions are asserted only when assertions are enabled, normally in Debug builds.

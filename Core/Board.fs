@@ -36,7 +36,7 @@ module Board =
     let create dimensions minesCount =
         if dimensions.Height <= 0 || dimensions.Width <= 0 then
             Error (InvalidDimensions dimensions)
-        elif minesCount < 0 || minesCount >= Dimensions.area dimensions then
+        elif minesCount <= 0 || minesCount >= Dimensions.area dimensions then
             Error (InvalidMineCount minesCount)
         else
             Ok {
