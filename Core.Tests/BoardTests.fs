@@ -21,6 +21,17 @@ let tests =
         testCase "rejects a mine count equal to the board area" (fun _ ->
             Expect.equal (Board.create dimensions 2) (Error (InvalidMineCount 2)) "A board needs a safe first cell")
 
+        testCase "revealing a mine-free board opens all cells" (fun _ ->
+            let dimensions = { Height = 3; Width = 3 }
+            let board = Board.create dimensions 0 |> Flip.Expect.wantOk "Expected a valid board"
+            let revealed = Board.revealCell { Y = 1; X = 1 } board |> Flip.Expect.wantOk "Expected a safe reveal"
+            let cells =
+                [ for y in 0 .. dimensions.Height - 1 do
+                    for x in 0 .. dimensions.Width - 1 do
+                        yield Board.cellAt { Y = y; X = x } revealed ]
+
+            Expect.equal cells (List.replicate 9 (Revealed 0)) "Every cell should be revealed")
+
         testProperty "first reveal is safe" (fun (PositiveInt height) (PositiveInt width) ->
             let dimensions = { Height = height; Width = width }
             let inputs =
