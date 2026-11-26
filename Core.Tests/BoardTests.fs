@@ -50,6 +50,17 @@ let tests =
                     Board.cellAt { Y = y; X = x } revealed
                     |> Expect.equal "Cell should be revealed" (Revealed 0))
 
+        testCase "flood fill leaves flagged cells untouched" (fun _ ->
+            let flagged = { Y = 1; X = 1 }
+
+            Board.create { Height = 3; Width = 3 } 0
+            |> Expect.wantOk "Expected a valid board"
+            |> Board.flagCell flagged
+            |> Board.revealCell { Y = 0; X = 0 }
+            |> Expect.wantOk "Expected a safe reveal"
+            |> Board.cellAt flagged
+            |> Expect.equal "The flag should remain" Flagged)
+
         testProperty "first reveal is safe" (fun (PositiveInt height) (PositiveInt width) ->
             let dimensions = { Height = height; Width = width }
             let inputs =

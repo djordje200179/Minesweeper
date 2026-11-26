@@ -55,17 +55,22 @@ module Board =
         | Placed layout ->
             let newCells = Array2D.copy state.Cells
 
-            let rec floodFill location =
-                let neighbouringMines = MineLayout.countNeighboringMines layout location
+            let rec floodFill = function
+                | [] -> ()
+                | location :: rest when newCells[location.Y, location.X] <> Hidden -> floodFill rest
+                | location :: rest ->
+                    let neighbouringMines = MineLayout.countNeighboringMines layout location
+                    newCells[location.Y, location.X] <- Revealed neighbouringMines
 
-                newCells[location.Y, location.X] <- Revealed neighbouringMines
-                if neighbouringMines = 0 then
-                    location
-                    |> Location.neighbours (dimensions state)
-                    |> Seq.filter (fun loc -> newCells[loc.Y, loc.X] = Hidden)
-                    |> Seq.iter floodFill
+                    if neighbouringMines = 0 then
+                        location
+                        |> Location.neighbours (dimensions state)
+                        |> Seq.fold (fun pending loc -> loc :: pending) rest
+                        |> floodFill
+                    else
+                        floodFill rest
 
-            floodFill location
+            floodFill [location]
 
             Ok { state with Cells = newCells }
 
