@@ -11,7 +11,6 @@ open Avalonia.Media
 open Minesweeper.GUI
 open Minesweeper.GUI.Game.State
 open Minesweeper.State
-open Minesweeper.GameSession
 open Minesweeper.Utils
 
 module private GameColors =
@@ -154,29 +153,23 @@ let createMainView () =
             resultDismissed.Set false
             game.Set (createGame ())
 
-        let updateSession current session =
-            let outcome = if Board.isCleared session.Board then Won else Playing
-            game.Set { current with Session = session; Outcome = outcome }
+        let updateBoard current board =
+            let outcome = if Board.isCleared board then Won else Playing
+            game.Set { current with Board = board; Outcome = outcome }
 
         let revealCell location =
             let current = game.Current
-            match GameSession.revealCell location current.Session with
-            | Ok session -> updateSession current session
+            match Board.revealCell location current.Board with
+            | Ok board -> updateBoard current board
             | Error (MineHit hit) ->
                 game.Set { current with Outcome = Lost hit }
 
         let flagCell location =
             let current = game.Current
-            GameSession.flagCell location current.Session |> updateSession current
-
-        let undo () =
-            let current = game.Current
-            match GameSession.undo current.Session with
-            | Some session -> game.Set { current with Session = session }
-            | None -> ()
+            Board.flagCell location current.Board |> updateBoard current
 
         let isPlaying = game.Current.Outcome = Playing
-        let board = game.Current.Session.Board
+        let board = game.Current.Board
 
         Grid.create [
             Grid.children [
@@ -198,34 +191,19 @@ let createMainView () =
                                         TextBlock.horizontalAlignment HorizontalAlignment.Center
                                         TextBlock.text "Left click to reveal  ·  Right click to flag"
                                     ]
-                                    StackPanel.create [
-                                        StackPanel.orientation Orientation.Horizontal
-                                        StackPanel.horizontalAlignment HorizontalAlignment.Center
-                                        StackPanel.spacing 12.0
-                                        StackPanel.children [
-                                            Button.create [
-                                                Button.width 150.0
-                                                Button.height 42.0
-                                                Button.background Colors.accent
-                                                Button.foreground Colors.accentText
-                                                Button.borderThickness 0
-                                                Button.fontSize 15.0
-                                                Button.fontWeight FontWeight.SemiBold
-                                                Button.horizontalContentAlignment HorizontalAlignment.Center
-                                                Button.verticalContentAlignment VerticalAlignment.Center
-                                                Button.content "New game"
-                                                Button.onClick (fun _ -> newGame ())
-                                            ]
-                                            Button.create [
-                                                Button.width 150.0
-                                                Button.height 42.0
-                                                Button.horizontalContentAlignment HorizontalAlignment.Center
-                                                Button.verticalContentAlignment VerticalAlignment.Center
-                                                Button.content "Undo"
-                                                Button.isEnabled (isPlaying && GameSession.canUndo game.Current.Session)
-                                                Button.onClick (fun _ -> undo ())
-                                            ]
-                                        ]
+                                    Button.create [
+                                        Button.width 150.0
+                                        Button.height 42.0
+                                        Button.horizontalAlignment HorizontalAlignment.Center
+                                        Button.background Colors.accent
+                                        Button.foreground Colors.accentText
+                                        Button.borderThickness 0
+                                        Button.fontSize 15.0
+                                        Button.fontWeight FontWeight.SemiBold
+                                        Button.horizontalContentAlignment HorizontalAlignment.Center
+                                        Button.verticalContentAlignment VerticalAlignment.Center
+                                        Button.content "New game"
+                                        Button.onClick (fun _ -> newGame ())
                                     ]
                             ]
                         ]

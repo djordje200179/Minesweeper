@@ -35,25 +35,13 @@ let rec private readValidLocation validator =
 type PlayerAction =
     | Reveal of Location
     | Flag of Location
-    | Undo
-
-type private ActionChoice =
-    | RevealChoice
-    | FlagChoice
-    | UndoChoice
-
-type ActionContext = {
-    IsLocationValid: Location -> bool
-    IsUndoAvailable: bool
-}
 
 [<TailCall>]
-let rec readPlayerAction context  =
+let rec readPlayerAction isLocationValid =
     let availableActions =
-        [ 
-            'r', "Reveal", RevealChoice
-            'f', "Flag/Unflag", FlagChoice
-            if context.IsUndoAvailable then 'u', "Undo", UndoChoice
+        [
+            'r', "Reveal", (fun () -> Reveal (readValidLocation isLocationValid))
+            'f', "Flag/Unflag", (fun () -> Flag (readValidLocation isLocationValid))
         ]
 
     availableActions
@@ -67,9 +55,7 @@ let rec readPlayerAction context  =
     availableActions
     |> List.tryFind (fun (key, _, _) -> key = choice)
     |> function
-        | Some (_, _, RevealChoice) -> Reveal (readValidLocation context.IsLocationValid)
-        | Some (_, _, FlagChoice) -> Flag (readValidLocation context.IsLocationValid)
-        | Some (_, _, UndoChoice) -> Undo
+        | Some (_, _, action) -> action ()
         | None ->
             printfn "Invalid action. Please try again."
-            readPlayerAction context
+            readPlayerAction isLocationValid

@@ -7,7 +7,6 @@
   <ItemGroup>
     <Compile Include="MineLayoutTests.fs" />
     <Compile Include="BoardTests.fs" />
-    <Compile Include="GameSessionTests.fs" />
   </ItemGroup>
 
   <ItemGroup>

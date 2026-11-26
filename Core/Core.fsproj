@@ -9,7 +9,6 @@
     <Compile Include="Utils.fs" />
     <Compile Include="MineLayout.fs" />
     <Compile Include="State.fs" />
-    <Compile Include="GameSession.fs" />
   </ItemGroup>
 
 </Project>

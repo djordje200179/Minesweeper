@@ -1,7 +1,6 @@
 ﻿module Minesweeper.CLI.Program
 
 open Minesweeper.State
-open Minesweeper.GameSession
 open Minesweeper.Utils
 open System
 open System.Text
@@ -18,35 +17,21 @@ let defaultConfig = {
     Dimensions = { Height = 10; Width = 10 }
 }
 
-let private createPlayerActionContext session = {
-    IsLocationValid =
-        session.Board
-        |> Board.dimensions
-        |> Dimensions.contains
-
-    IsUndoAvailable = GameSession.canUndo session
-}
-
-let private processPlayerAction session = function
-    | Reveal location ->
-        GameSession.revealCell location session
-    | Flag location ->
-        Ok (GameSession.flagCell location session)
-    | Undo ->
-        match GameSession.undo session with
-        | Some previous -> Ok previous
-        | None -> failwith "No history available"
+let private processPlayerAction board = function
+    | Reveal location -> Board.revealCell location board
+    | Flag location -> Ok (Board.flagCell location board)
 
 [<TailCall>]
-let rec private runGameLoop session =
-    let board = session.Board
+let rec private runGameLoop board =
     printState board
 
     if Board.isCleared board then Ok()
     else
-        createPlayerActionContext session
+        board
+        |> Board.dimensions
+        |> Dimensions.contains
         |> readPlayerAction
-        |> processPlayerAction session
+        |> processPlayerAction board
         |> Result.bind runGameLoop
 
 let private displayConfigurationError = function
@@ -71,7 +56,6 @@ let main _ =
     printfn ""
 
     Board.create config.Dimensions config.MineCount
-    |> Result.map GameSession.create
     |> Result.map runGameLoop
     |> Result.map displayGameResult
     |> function

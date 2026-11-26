@@ -25,6 +25,60 @@ let tests =
             Board.create dimensions 2
             |> Expect.equal "A board needs a safe first cell" (Error (InvalidMineCount 2)))
 
+        testCase "flagging a hidden cell places a flag" (fun _ ->
+            let first = { Y = 0; X = 0 }
+
+            Board.create dimensions 1
+            |> Expect.wantOk "Expected a valid board"
+            |> Board.flagCell first
+            |> Board.cellAt first
+            |> Expect.equal "The cell should be flagged" Flagged)
+
+        testCase "flagging a flagged cell removes the flag" (fun _ ->
+            let first = { Y = 0; X = 0 }
+
+            Board.create dimensions 1
+            |> Expect.wantOk "Expected a valid board"
+            |> Board.flagCell first
+            |> Board.flagCell first
+            |> Board.cellAt first
+            |> Expect.equal "The cell should be hidden" Hidden)
+
+        testCase "revealing a flagged cell changes nothing" (fun _ ->
+            let first = { Y = 0; X = 0 }
+            let flagged =
+                Board.create dimensions 1
+                |> Expect.wantOk "Expected a valid board"
+                |> Board.flagCell first
+
+            flagged
+            |> Board.revealCell first
+            |> Expect.equal "A flagged cell cannot be revealed" (Ok flagged))
+
+        testCase "revealing a revealed cell changes nothing" (fun _ ->
+            let first = { Y = 0; X = 0 }
+            let revealed =
+                Board.create dimensions 1
+                |> Expect.wantOk "Expected a valid board"
+                |> Board.revealCell first
+                |> Expect.wantOk "Expected a safe first reveal"
+
+            revealed
+            |> Board.revealCell first
+            |> Expect.equal "A revealed cell cannot be revealed again" (Ok revealed))
+
+        testCase "flagging a revealed cell changes nothing" (fun _ ->
+            let first = { Y = 0; X = 0 }
+            let revealed =
+                Board.create dimensions 1
+                |> Expect.wantOk "Expected a valid board"
+                |> Board.revealCell first
+                |> Expect.wantOk "Expected a safe first reveal"
+
+            revealed
+            |> Board.flagCell first
+            |> Expect.equal "A revealed cell cannot be flagged" revealed)
+
         testCase "revealing a mine returns a mine hit" (fun _ ->
             let first = { Y = 0; X = 0 }
             let mine = { Y = 0; X = 1 }
