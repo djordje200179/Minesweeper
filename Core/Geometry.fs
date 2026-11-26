@@ -1,4 +1,4 @@
-﻿module Minesweeper.Utils
+﻿module Minesweeper.Geometry
 
 [<Struct>]
 type Location = 

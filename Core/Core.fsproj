@@ -6,9 +6,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="Utils.fs" />
+    <Compile Include="Geometry.fs" />
     <Compile Include="MineLayout.fs" />
-    <Compile Include="State.fs" />
+    <Compile Include="Board.fs" />
   </ItemGroup>
 
 </Project>

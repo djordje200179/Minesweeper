@@ -1,6 +1,6 @@
 ﻿module Minesweeper.MineLayout
 
-open Utils
+open Geometry
 
 type MineLayout = private MineLayout of bool array2d
 

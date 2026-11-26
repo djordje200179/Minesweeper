@@ -5,7 +5,7 @@ open Expecto.Flip
 open FsCheck
 open FsCheck.FSharp
 open Minesweeper.MineLayout
-open Minesweeper.Utils
+open Minesweeper.Geometry
 
 let private inputs dimensions =
     gen {

@@ -1,7 +1,7 @@
 module Minesweeper.GUI.Game.State
 
-open Minesweeper.State
-open Minesweeper.Utils
+open Minesweeper.Board
+open Minesweeper.Geometry
 
 type GameOutcome =
     | Playing

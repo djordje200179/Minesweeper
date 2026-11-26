@@ -4,8 +4,8 @@ open Expecto
 open Expecto.Flip
 open FsCheck
 open FsCheck.FSharp
-open Minesweeper.State
-open Minesweeper.Utils
+open Minesweeper.Board
+open Minesweeper.Geometry
 
 let private dimensions = { Height = 1; Width = 2 }
 

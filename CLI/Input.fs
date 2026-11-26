@@ -1,7 +1,7 @@
 ﻿module Minesweeper.CLI.Input
 
 open System
-open Minesweeper.Utils
+open Minesweeper.Geometry
 
 let private (|ParsedInt|_|): string -> int option =
     Int32.TryParse

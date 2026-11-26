@@ -1,8 +1,8 @@
 ﻿module Minesweeper.CLI.Output
 
 open System
-open Minesweeper.State
-open Minesweeper.Utils
+open Minesweeper.Board
+open Minesweeper.Geometry
 
 let private cellRepresentation = function
     | Hidden -> '■'

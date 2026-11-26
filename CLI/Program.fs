@@ -1,7 +1,7 @@
 ﻿module Minesweeper.CLI.Program
 
-open Minesweeper.State
-open Minesweeper.Utils
+open Minesweeper.Board
+open Minesweeper.Geometry
 open System
 open System.Text
 open Minesweeper.CLI.Output

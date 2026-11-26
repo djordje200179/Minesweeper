@@ -1,6 +1,6 @@
-﻿module Minesweeper.State
+﻿module Minesweeper.Board
 
-open Utils
+open Geometry
 open MineLayout
 
 [<Struct>]

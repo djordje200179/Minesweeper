@@ -10,8 +10,8 @@ open Avalonia.Controls.Primitives
 open Avalonia.Media
 open Minesweeper.GUI
 open Minesweeper.GUI.Game.State
-open Minesweeper.State
-open Minesweeper.Utils
+open Minesweeper.Board
+open Minesweeper.Geometry
 
 module private GameColors =
     let boardBackground = "#121D2D"
