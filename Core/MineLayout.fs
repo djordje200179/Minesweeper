@@ -5,6 +5,14 @@ open Geometry
 type MineLayout = private MineLayout of bool array2d
 
 module MineLayout =
+    let create layout =
+        if Array2D.length1 layout = 0 || Array2D.length2 layout = 0 then
+            invalidArg (nameof layout) "Dimensions must be positive."
+        if layout.GetLowerBound(0) <> 0 || layout.GetLowerBound(1) <> 0 then
+            invalidArg (nameof layout) "Array indices must start at zero."
+
+        MineLayout (Array2D.copy layout)
+
     let dimensions (MineLayout layout) = {
         Width = Array2D.length2 layout
         Height = Array2D.length1 layout

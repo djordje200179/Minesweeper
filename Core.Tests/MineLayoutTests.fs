@@ -1,5 +1,6 @@
 module Minesweeper.Core.Tests.MineLayoutTests
 
+open System
 open Expecto
 open Expecto.Flip
 open FsCheck
@@ -19,6 +20,28 @@ let private inputs dimensions =
 [<Tests>]
 let tests =
     testList "MineLayout" [
+        testCase "creates a layout independent of its input array" (fun _ ->
+            let mines = array2D [ [ true; false ]; [ false; true ] ]
+            let layout = MineLayout.create mines
+            mines[0, 0] <- false
+            mines[0, 1] <- true
+
+            MineLayout.hasMine layout { Y = 0; X = 0 }
+            |> Expect.isTrue "The original mine should remain"
+            MineLayout.hasMine layout { Y = 0; X = 1 }
+            |> Expect.isFalse "Later changes should not add mines")
+
+        testCase "rejects empty layout dimensions" (fun _ ->
+            Expect.throwsT<ArgumentException> "Dimensions must be positive" (fun () ->
+                Array2D.zeroCreate<bool> 0 2 |> MineLayout.create |> ignore)
+            Expect.throwsT<ArgumentException> "Dimensions must be positive" (fun () ->
+                Array2D.zeroCreate<bool> 2 0 |> MineLayout.create |> ignore))
+
+        testCase "rejects non-zero-based arrays" (fun _ ->
+            let mines = Array2D.createBased 1 1 1 1 false
+            Expect.throwsT<ArgumentException> "Array indices must start at zero" (fun () ->
+                MineLayout.create mines |> ignore))
+
         testProperty "generation places the requested number of mines" (fun (PositiveInt height) (PositiveInt width) ->
             let dimensions = { Height = height; Width = width }
 

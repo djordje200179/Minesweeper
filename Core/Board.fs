@@ -26,6 +26,13 @@ type RevealError =
     | MineHit of Location
 
 module Board =
+    let fromLayout layout =
+        let dimensions = MineLayout.dimensions layout
+        {
+            Cells = Array2D.create dimensions.Height dimensions.Width Hidden
+            Mines = Placed layout
+        }
+
     let create dimensions minesCount =
         if dimensions.Height <= 0 || dimensions.Width <= 0 then
             Error (InvalidDimensions dimensions)

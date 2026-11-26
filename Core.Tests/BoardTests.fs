@@ -6,6 +6,7 @@ open FsCheck
 open FsCheck.FSharp
 open Minesweeper.Board
 open Minesweeper.Geometry
+open Minesweeper.MineLayout
 
 let private dimensions = { Height = 1; Width = 2 }
 
@@ -24,6 +25,36 @@ let tests =
         testCase "rejects a mine count equal to the board area" (fun _ ->
             Board.create dimensions 2
             |> Expect.equal "A board needs a safe first cell" (Error (InvalidMineCount 2)))
+
+        testCase "a fixed layout can hit a mine on the first reveal" (fun _ ->
+            let mine = { Y = 0; X = 0 }
+            let board = array2D [ [ true; false ] ] |> MineLayout.create |> Board.fromLayout
+
+            board
+            |> Board.revealCell mine
+            |> Expect.equal "The supplied mine should not move" (Error (MineHit mine)))
+
+        testCase "a fixed layout reveals the supplied mine count" (fun _ ->
+            let safe = { Y = 0; X = 1 }
+            let board = array2D [ [ true; false ] ] |> MineLayout.create |> Board.fromLayout
+
+            board
+            |> Board.revealCell safe
+            |> Expect.wantOk "The supplied cell should be safe"
+            |> Board.cellAt safe
+            |> Expect.equal "The cell should have one neighboring mine" (Revealed 1))
+
+        testCase "an all-mine layout is allowed" (fun _ ->
+            let mine = { Y = 0; X = 0 }
+            let board = array2D [ [ true ] ] |> MineLayout.create |> Board.fromLayout
+
+            board
+            |> Board.isCleared
+            |> Expect.isTrue "There are no safe cells to reveal"
+
+            board
+            |> Board.revealCell mine
+            |> Expect.equal "The mine is still present" (Error (MineHit mine)))
 
         testCase "flagging a hidden cell places a flag" (fun _ ->
             let first = { Y = 0; X = 0 }

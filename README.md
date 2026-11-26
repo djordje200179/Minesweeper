@@ -33,4 +33,14 @@ dotnet build Minesweeper.sln
 dotnet test Core.Tests
 ```
 
-`Core` contains the game rules; `Core.Tests` contains their tests.
+## Project structure
+
+- `Core`: game rules and mine layouts
+- `CLI` and `GUI`: playable interfaces
+- `Core.Tests`: tests for the core
+
+## Fixed layouts
+
+`MineLayout.create` accepts a non-empty, zero-based 2D Boolean array (`true` for a mine). Pass the result to `Board.fromLayout` to create a board.
+
+Unlike a randomly generated board, a fixed layout can have a mine at the first revealed cell. An all-mine layout is allowed and is considered cleared because it has no safe cells to reveal.
