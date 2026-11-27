@@ -1,13 +1,10 @@
 ﻿module Minesweeper.CLI.Input
 
 open System
+open FsToolkit.ErrorHandling
 open Minesweeper.Geometry
 
-let private (|ParsedInt|_|): string -> int option =
-    Int32.TryParse
-    >> function
-        | true, int -> Some int
-        | _ -> None
+let private (|ParsedInt|_|): string -> int option = Option.tryParse
 
 let private (|ParsedLocation|_|): string -> Location option =
     _.Split(' ', StringSplitOptions.RemoveEmptyEntries)

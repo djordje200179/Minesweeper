@@ -4,6 +4,7 @@ open Minesweeper.Board
 open Minesweeper.Geometry
 open System
 open System.Text
+open FsToolkit.ErrorHandling
 open Minesweeper.CLI.Output
 open Minesweeper.CLI.Input
 
@@ -61,8 +62,6 @@ let main _ =
     Board.create config.Dimensions config.MineCount
     |> Result.map runGameLoop
     |> Result.map displayGameResult
-    |> function
-        | Ok () -> 0
-        | Error error ->
-            displayConfigurationError error
-            1
+    |> Result.teeError displayConfigurationError
+    |> Result.isError
+    |> Convert.ToInt32

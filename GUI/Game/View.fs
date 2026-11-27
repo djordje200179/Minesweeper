@@ -156,10 +156,11 @@ let createMainView () =
 
         let revealCell location =
             let current = game.Current
-            match Board.revealCell location current.Board with
-            | Ok board -> updateBoard current board
-            | Error (MineHit hit) ->
-                game.Set { current with Outcome = Lost hit }
+            current.Board
+            |> Board.revealCell location
+            |> Result.either
+                (updateBoard current)
+                (fun (MineHit hit) -> game.Set { current with Outcome = Lost hit })
 
         let flagCell location =
             let current = game.Current
