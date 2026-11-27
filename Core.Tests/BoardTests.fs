@@ -6,6 +6,7 @@ open FsCheck
 open FsCheck.FSharp
 open Minesweeper.Board
 open Minesweeper.Geometry
+open Minesweeper.Level
 open Minesweeper.MineLayout
 
 let private dimensions = { Height = 1; Width = 2 }
@@ -13,6 +14,10 @@ let private dimensions = { Height = 1; Width = 2 }
 [<Tests>]
 let tests =
     testList "Board" [
+        testTheory "creates a valid board" Level.all (fun level ->
+            Board.create level.Dimensions level.MinesCount
+            |> Expect.isOk "Level must be a valid board configuration")
+
         testCase "rejects invalid board dimensions" (fun _ ->
             let invalid = { Height = 0; Width = 2 }
             Board.create invalid 0

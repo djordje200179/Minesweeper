@@ -142,76 +142,129 @@ let private boardView board isPlaying revealCell flagCell =
         )
     ]
 
+let private controlsView newGame changeLevel =
+    StackPanel.create [
+        Grid.row 4
+        StackPanel.orientation Orientation.Horizontal
+        StackPanel.horizontalAlignment HorizontalAlignment.Center
+        StackPanel.spacing 8.0
+        StackPanel.children [
+            Button.create [
+                Button.width 150.0
+                Button.height 42.0
+                Button.background Colors.accent
+                Button.foreground Colors.accentText
+                Button.borderThickness 0
+                Button.fontSize 15.0
+                Button.fontWeight FontWeight.SemiBold
+                Button.content "New game"
+                Button.onClick (ignore >> newGame)
+            ]
+            Button.create [
+                Button.height 42.0
+                Button.background Colors.surface
+                Button.foreground Colors.text
+                Button.content "Change level"
+                Button.onClick (ignore >> changeLevel)
+            ]
+        ]
+    ]
+
+let private gameView current revealCell flagCell newGame changeLevel =
+    let board = current.Board
+    let isPlaying = current.Outcome.IsPlaying
+
+    Grid.create [
+        Grid.rowDefinitions "Auto,Auto,*,Auto,Auto"
+        Grid.rowSpacing 8.0
+        Grid.children [
+            headerView board
+            TextBlock.create [
+                Grid.row 1
+                TextBlock.foreground Colors.textMuted
+                TextBlock.horizontalAlignment HorizontalAlignment.Center
+                TextBlock.text $"Level: {current.Level.Name}"
+            ]
+            ScrollViewer.create [
+                Grid.row 2
+                ScrollViewer.horizontalAlignment HorizontalAlignment.Center
+                ScrollViewer.verticalAlignment VerticalAlignment.Center
+                ScrollViewer.horizontalScrollBarVisibility ScrollBarVisibility.Auto
+                ScrollViewer.verticalScrollBarVisibility ScrollBarVisibility.Auto
+                ScrollViewer.content (boardView board isPlaying revealCell flagCell)
+            ]
+            TextBlock.create [
+                Grid.row 3
+                TextBlock.fontSize 13.0
+                TextBlock.foreground Colors.textMuted
+                TextBlock.horizontalAlignment HorizontalAlignment.Center
+                TextBlock.text "Left click to reveal  ·  Right click to flag"
+            ]
+            controlsView newGame changeLevel
+        ]
+    ]
+
 let createMainView () =
     Component(fun ctx ->
-        let game = ctx.useState (createGame ())
+        let game = ctx.useState None
         let resultDismissed = ctx.useState false
-
-        let newGame () =
-            resultDismissed.Set false
-            game.Set (createGame ())
 
         let updateBoard current board =
             let outcome = if Board.isCleared board then Won else Playing
-            game.Set { current with Board = board; Outcome = outcome }
+            game.Set (Some { current with Board = board; Outcome = outcome })
 
         let revealCell location =
-            let current = game.Current
-            current.Board
-            |> Board.revealCell location
-            |> Result.either
-                (updateBoard current)
-                (fun (MineHit hit) -> game.Set { current with Outcome = Lost hit })
+            game.Current
+            |> Option.iter (fun current ->
+                current.Board
+                |> Board.revealCell location
+                |> Result.either
+                    (updateBoard current)
+                    (fun (MineHit hit) ->
+                        game.Set (Some { current with Outcome = Lost hit })))
 
         let flagCell location =
-            let current = game.Current
-            current.Board
-            |> Board.flagCell location
-            |> updateBoard current
+            game.Current
+            |> Option.iter (fun current ->
+                current.Board
+                |> Board.flagCell location
+                |> updateBoard current)
 
-        let isPlaying = game.Current.Outcome.IsPlaying
-        let board = game.Current.Board
+        let newGame () =
+            game.Current
+            |> Option.iter (fun current ->
+                resultDismissed.Set false
+                game.Set (Some (createGame current.Level)))
+
+        let selectLevel level =
+            resultDismissed.Set false
+            game.Set (Some (createGame level))
+
+        let changeLevel () =
+            resultDismissed.Set false
+            game.Set None
+
+        let screen : Avalonia.FuncUI.Types.IView =
+            match game.Current with
+            | None ->
+                Border.create [
+                    Border.verticalAlignment VerticalAlignment.Center
+                    Border.child (Minesweeper.GUI.Menu.View.create selectLevel)
+                ]
+            | Some current ->
+                gameView current revealCell flagCell newGame changeLevel
 
         Grid.create [
             Grid.children [
                 Border.create [
                     Border.background Colors.background
                     Border.padding 24
-                    Border.child (
-                        StackPanel.create [
-                            StackPanel.orientation Orientation.Vertical
-                            StackPanel.horizontalAlignment HorizontalAlignment.Center
-                            StackPanel.verticalAlignment VerticalAlignment.Center
-                            StackPanel.spacing 14.0
-                            StackPanel.children [
-                                    headerView board
-                                    boardView board isPlaying revealCell flagCell
-                                    TextBlock.create [
-                                        TextBlock.fontSize 13.0
-                                        TextBlock.foreground Colors.textMuted
-                                        TextBlock.horizontalAlignment HorizontalAlignment.Center
-                                        TextBlock.text "Left click to reveal  ·  Right click to flag"
-                                    ]
-                                    Button.create [
-                                        Button.width 150.0
-                                        Button.height 42.0
-                                        Button.horizontalAlignment HorizontalAlignment.Center
-                                        Button.background Colors.accent
-                                        Button.foreground Colors.accentText
-                                        Button.borderThickness 0
-                                        Button.fontSize 15.0
-                                        Button.fontWeight FontWeight.SemiBold
-                                        Button.horizontalContentAlignment HorizontalAlignment.Center
-                                        Button.verticalContentAlignment VerticalAlignment.Center
-                                        Button.content "New game"
-                                        Button.onClick (ignore >> newGame)
-                                    ]
-                            ]
-                        ]
-                    )
+                    Border.child screen
                 ]
-                if not isPlaying && not resultDismissed.Current then
-                    ResultView.create game.Current.Outcome newGame (fun () -> resultDismissed.Set true)
+                match game.Current with
+                | Some current when not current.Outcome.IsPlaying && not resultDismissed.Current ->
+                    ResultView.create current.Outcome newGame (fun () -> resultDismissed.Set true)
+                | _ -> ()
             ]
         ]
     )

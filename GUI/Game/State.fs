@@ -2,6 +2,7 @@ module Minesweeper.GUI.Game.State
 
 open Minesweeper.Board
 open Minesweeper.Geometry
+open Minesweeper.Level
 
 type GameOutcome =
     | Playing
@@ -11,11 +12,12 @@ type GameOutcome =
 type Game = {
     Board: Board
     Outcome: GameOutcome
+    Level: Level
 }
 
-let createGame () =
+let createGame level =
     let board =
-        Board.create { Height = 9; Width = 9 } 10
+        Board.create level.Dimensions level.MinesCount
         |> Result.defaultWith (failwithf "Invalid game configuration: %A")
 
-    { Board = board; Outcome = Playing }
+    { Board = board; Outcome = Playing; Level = level }

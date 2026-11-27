@@ -12,21 +12,21 @@ let private cellRepresentation = function
 
 let private printHeader width =
     Seq.init width id
-    |> Seq.map ((+)(int '0') >> char)
-    |> Seq.toArray
-    |> String
-    |> printfn " |%s"
+    |> Seq.map (sprintf "%2d")
+    |> String.concat " "
+    |> printfn "  |%s"
     
-    String.replicate width "-"
-    |> printfn "-+%s"
+    String.replicate (width * 3 - 1) "-"
+    |> printfn "--+%s"
 
 let private printRow state y =
     Array.init (Board.dimensions state).Width (fun x ->
         state
         |> Board.cellAt { Y = y; X = x }
-        |> cellRepresentation)
-    |> String
-    |> printfn "%d|%s" y
+        |> cellRepresentation
+        |> sprintf "%2c")
+    |> String.concat " "
+    |> printfn "%2d|%s" y
 
 let printState state =
     Console.Clear()

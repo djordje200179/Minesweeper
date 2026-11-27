@@ -8,6 +8,7 @@
     <Compile Include="Geometry.fs" />
     <Compile Include="MineLayout.fs" />
     <Compile Include="Board.fs" />
+    <Compile Include="Level.fs" />
   </ItemGroup>
 
 </Project>

@@ -8,16 +8,6 @@ open FsToolkit.ErrorHandling
 open Minesweeper.CLI.Output
 open Minesweeper.CLI.Input
 
-type GameConfig = {
-    MineCount: int
-    Dimensions: Dimensions
-}
-
-let defaultConfig = {
-    MineCount = 10
-    Dimensions = { Height = 10; Width = 10 }
-}
-
 let private processPlayerAction board = function
     | Reveal location -> Board.revealCell location board
     | Flag location -> Ok (Board.flagCell location board)
@@ -50,16 +40,17 @@ let private displayGameResult = function
 let main _ =
     Console.OutputEncoding <- Encoding.UTF8
 
-    let config = defaultConfig
-
     printfn "Welcome to Minesweeper!"
+    let level = readLevel ()
+
+    printfn "Level: %s" level.Name
     printfn "Board: %dx%d with %d mines" 
-        config.Dimensions.Width
-        config.Dimensions.Height
-        config.MineCount
+        level.Dimensions.Width
+        level.Dimensions.Height
+        level.MinesCount
     printfn ""
 
-    Board.create config.Dimensions config.MineCount
+    Board.create level.Dimensions level.MinesCount
     |> Result.map runGameLoop
     |> Result.map displayGameResult
     |> Result.teeError displayConfigurationError

@@ -3,6 +3,28 @@
 open System
 open FsToolkit.ErrorHandling
 open Minesweeper.Geometry
+open Minesweeper.Level
+
+[<TailCall>]
+let rec readLevel () =
+    Level.all
+    |> List.mapi (fun i level -> sprintf "[%d] %s" (i + 1) level.Name)
+    |> String.concat ", "
+    |> printf "Choose level %s: "
+
+    let choice = Console.ReadKey().KeyChar
+    printfn ""
+
+    match choice with
+    | digit when digit >= '1' && digit <= '9' ->
+        match Level.all |> List.tryItem (int (digit - '1')) with
+        | Some level -> level
+        | None ->
+            printfn "Invalid level."
+            readLevel ()
+    | _ ->
+        printfn "Invalid level."
+        readLevel ()
 
 let private (|ParsedInt|_|): string -> int option = Option.tryParse
 
