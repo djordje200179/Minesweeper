@@ -32,6 +32,7 @@ let rec private runGameLoop board =
         |> Dimensions.contains
         |> readPlayerAction
         |> processPlayerAction board
+        // TODO: Revisit the compiler's tail-call warning for Result.bind runGameLoop.
         |> function
             | Ok nextBoard -> runGameLoop nextBoard
             | Error error -> Error error
