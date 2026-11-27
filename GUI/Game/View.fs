@@ -8,6 +8,7 @@ open Avalonia.Input
 open Avalonia.Layout
 open Avalonia.Controls.Primitives
 open Avalonia.Media
+open FsToolkit.ErrorHandling
 open Minesweeper.GUI
 open Minesweeper.GUI.Game.State
 open Minesweeper.Board
