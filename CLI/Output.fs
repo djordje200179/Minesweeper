@@ -22,7 +22,9 @@ let private printHeader width =
 
 let private printRow state y =
     Array.init (Board.dimensions state).Width (fun x ->
-        Board.cellAt { Y = y; X = x } state |> cellRepresentation)
+        state
+        |> Board.cellAt { Y = y; X = x }
+        |> cellRepresentation)
     |> String
     |> printfn "%d|%s" y
 

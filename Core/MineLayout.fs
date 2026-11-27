@@ -15,8 +15,16 @@ module MineLayout =
         elif layout.GetLowerBound(0) <> 0 || layout.GetLowerBound(1) <> 0 then
             Error NonZeroBasedLayout
         else
-            assert (layout |> Seq.cast<bool> |> Seq.contains true)
-            assert (layout |> Seq.cast<bool> |> Seq.contains false)
+            assert (
+                layout
+                |> Seq.cast<bool>
+                |> Seq.contains true
+            )
+            assert (
+                layout
+                |> Seq.cast<bool>
+                |> Seq.contains false
+            )
             Ok (MineLayout (Array2D.copy layout))
 
     let dimensions (MineLayout layout) = {
@@ -31,7 +39,8 @@ module MineLayout =
         assert (minesCount > 0 && minesCount < Dimensions.area dimensions)
 
         let mines =
-            Seq.allPairs [0 .. dimensions.Height - 1] [0 .. dimensions.Width - 1]
+            ([0 .. dimensions.Height - 1], [0 .. dimensions.Width - 1])
+            ||> Seq.allPairs
             |> Seq.map (fun (y, x) -> { Y = y; X = x })
             |> Seq.filter ((<>) avoidPoint)
             |> Seq.randomSample minesCount

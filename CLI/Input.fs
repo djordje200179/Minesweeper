@@ -41,8 +41,8 @@ type PlayerAction =
 let rec readPlayerAction isLocationValid =
     let availableActions =
         [
-            'r', "Reveal", (fun () -> Reveal (readValidLocation isLocationValid))
-            'f', "Flag/Unflag", (fun () -> Flag (readValidLocation isLocationValid))
+            'r', "Reveal", Reveal
+            'f', "Flag/Unflag", Flag
         ]
 
     availableActions
@@ -50,13 +50,15 @@ let rec readPlayerAction isLocationValid =
     |> String.concat ", "
     |> printf "%s: "
 
-    let choice = Console.ReadKey().KeyChar |> Char.ToLowerInvariant
+    let choice =
+        Console.ReadKey().KeyChar
+        |> Char.ToLowerInvariant
     printfn ""
 
     availableActions
     |> List.tryFind (fun (key, _, _) -> key = choice)
     |> function
-        | Some (_, _, action) -> action ()
+        | Some (_, _, action) -> action (readValidLocation isLocationValid)
         | None ->
             printfn "Invalid action. Please try again."
             readPlayerAction isLocationValid

@@ -58,12 +58,12 @@ let create outcome newGame dismiss =
                                 Button.background Colors.accent
                                 Button.foreground Colors.accentText
                                 Button.content "New game"
-                                Button.onClick (fun _ -> newGame ())
+                                Button.onClick (ignore >> newGame)
                             ]
                             Button.create [
                                 Button.horizontalAlignment HorizontalAlignment.Center
                                 Button.content "View board"
-                                Button.onClick (fun _ -> dismiss ())
+                                Button.onClick (ignore >> dismiss)
                             ]
                         ]
                     ]

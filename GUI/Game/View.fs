@@ -131,13 +131,7 @@ let private boardView board isPlaying revealCell flagCell =
                                     if e.Properties.PointerUpdateKind = PointerUpdateKind.RightButtonPressed then
                                         e.Handled <- true
                                         flagCell location)
-                                Button.isEnabled (
-                                    isPlaying &&
-                                    match cell with
-                                    | Hidden
-                                    | Flagged -> true
-                                    | Revealed _ -> false
-                                )
+                                Button.isEnabled (isPlaying && (cell.IsHidden || cell.IsFlagged))
                             ]
                 ]
             ]
@@ -166,9 +160,11 @@ let createMainView () =
 
         let flagCell location =
             let current = game.Current
-            Board.flagCell location current.Board |> updateBoard current
+            current.Board
+            |> Board.flagCell location
+            |> updateBoard current
 
-        let isPlaying = game.Current.Outcome = Playing
+        let isPlaying = game.Current.Outcome.IsPlaying
         let board = game.Current.Board
 
         Grid.create [
@@ -203,7 +199,7 @@ let createMainView () =
                                         Button.horizontalContentAlignment HorizontalAlignment.Center
                                         Button.verticalContentAlignment VerticalAlignment.Center
                                         Button.content "New game"
-                                        Button.onClick (fun _ -> newGame ())
+                                        Button.onClick (ignore >> newGame)
                                     ]
                             ]
                         ]

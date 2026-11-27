@@ -59,22 +59,22 @@ let tests =
             let dimensions = { Height = max 2 height; Width = width }
 
             Prop.forAll (inputs dimensions) (fun (mineCount, location) ->
-                MineLayout.generate dimensions mineCount location
-                |> fun layout -> MineLayout.hasMine layout location
+                let layout = MineLayout.generate dimensions mineCount location
+                MineLayout.hasMine layout location
                 |> Expect.isFalse "The avoided location should be safe"))
 
         testCase "counts all neighboring mines" (fun _ ->
             let center = { Y = 1; X = 1 }
+            let layout = MineLayout.generate { Height = 3; Width = 3 } 8 center
 
-            MineLayout.generate { Height = 3; Width = 3 } 8 center
-            |> fun layout -> MineLayout.countNeighboringMines layout center
+            MineLayout.countNeighboringMines layout center
             |> Expect.equal "All eight neighbors should be mines" 8)
 
         testCase "counts only neighboring mines inside the board" (fun _ ->
             let center = { Y = 1; X = 1 }
             let corner = { Y = 0; X = 0 }
+            let layout = MineLayout.generate { Height = 3; Width = 3 } 8 center
 
-            MineLayout.generate { Height = 3; Width = 3 } 8 center
-            |> fun layout -> MineLayout.countNeighboringMines layout corner
+            MineLayout.countNeighboringMines layout corner
             |> Expect.equal "Two neighbors should be mines" 2)
     ]

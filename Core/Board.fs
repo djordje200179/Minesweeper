@@ -54,7 +54,7 @@ module Board =
     [<TailCall>]
     let rec revealCell location state =
         match state.Mines with
-        | _ when cellAt location state <> Hidden -> Ok state
+        | _ when not (cellAt location state).IsHidden -> Ok state
         | Pending minesCount ->
             let layout = MineLayout.generate (dimensions state) minesCount location
             revealCell location { state with Mines = Placed layout }
@@ -64,16 +64,17 @@ module Board =
 
             let rec floodFill = function
                 | [] -> ()
-                | location :: rest when newCells[location.Y, location.X] <> Hidden -> floodFill rest
+                | location :: rest when not newCells[location.Y, location.X].IsHidden -> floodFill rest
                 | location :: rest ->
                     let neighbouringMines = MineLayout.countNeighboringMines layout location
                     newCells[location.Y, location.X] <- Revealed neighbouringMines
 
                     if neighbouringMines = 0 then
-                        location
-                        |> Location.neighbours (dimensions state)
-                        |> Seq.fold (fun pending loc -> loc :: pending) rest
-                        |> floodFill
+                        let neighbours =
+                            location
+                            |> Location.neighbours (dimensions state)
+                            |> List.ofSeq
+                        floodFill (neighbours @ rest)
                     else
                         floodFill rest
 
@@ -83,11 +84,10 @@ module Board =
 
     let flagCell location state =
         let newCell =
-            state.Cells[location.Y, location.X]
-            |> function
-                | Hidden -> Flagged
-                | Flagged -> Hidden
-                | other -> other
+            match state.Cells[location.Y, location.X] with
+            | Hidden -> Flagged
+            | Flagged -> Hidden
+            | other -> other
 
         let newCells = Array2D.copy state.Cells
         newCells[location.Y, location.X] <- newCell
@@ -97,13 +97,13 @@ module Board =
     let countFlags =
         _.Cells
         >> Seq.cast<Cell>
-        >> Seq.filter ((=) Flagged)
+        >> Seq.filter _.IsFlagged
         >> Seq.length
 
     let countHiddenCells =
         _.Cells
         >> Seq.cast<Cell>
-        >> Seq.filter ((=) Hidden)
+        >> Seq.filter _.IsHidden
         >> Seq.length
 
     let countMines state =

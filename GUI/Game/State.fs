@@ -16,6 +16,6 @@ type Game = {
 let createGame () =
     let board =
         Board.create { Height = 9; Width = 9 } 10
-        |> Result.defaultWith (fun error -> failwithf "Invalid game configuration: %A" error)
+        |> Result.defaultWith (failwithf "Invalid game configuration: %A")
 
     { Board = board; Outcome = Playing }

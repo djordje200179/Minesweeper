@@ -21,6 +21,6 @@ module Location =
     let neighbours dimensions location =
         ([-1; 0; 1], [-1; 0; 1])
         ||> Seq.allPairs
-        |> Seq.filter (fun (dy, dx) -> dy <> 0 || dx <> 0)
+        |> Seq.filter ((<>) (0, 0))
         |> Seq.map (fun (dy, dx) -> { Y = location.Y + dy; X = location.X + dx })
         |> Seq.filter (Dimensions.contains dimensions)
