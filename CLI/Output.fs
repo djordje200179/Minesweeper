@@ -34,7 +34,7 @@ let printState state =
     let dimensions = Board.dimensions state
 
     printHeader dimensions.Width
-    for y in 0..dimensions.Height-1 do
-        printRow state y
+    seq { 0 .. dimensions.Height - 1 }
+    |> Seq.iter (printRow state)
 
     printfn "Marks left: %d" (Board.countAvailableFlags state)
