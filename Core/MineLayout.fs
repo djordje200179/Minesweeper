@@ -39,9 +39,8 @@ module MineLayout =
         assert (minesCount > 0 && minesCount < Dimensions.area dimensions)
 
         let mines =
-            ([0 .. dimensions.Height - 1], [0 .. dimensions.Width - 1])
-            ||> Seq.allPairs
-            |> Seq.map (fun (y, x) -> { Y = y; X = x })
+            dimensions
+            |> Dimensions.locations
             |> Seq.filter ((<>) avoidPoint)
             |> Seq.randomSample minesCount
 

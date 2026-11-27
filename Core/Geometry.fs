@@ -13,6 +13,13 @@ type Dimensions =
 module Dimensions =
     let area dimensions = dimensions.Height * dimensions.Width
 
+    let locations dimensions =
+        seq {
+            for y in 0 .. dimensions.Height - 1 do
+                for x in 0 .. dimensions.Width - 1 do
+                    yield { Y = y; X = x }
+        }
+
     let contains dimensions location =
         location.Y >= 0 && location.Y < dimensions.Height &&
         location.X >= 0 && location.X < dimensions.Width

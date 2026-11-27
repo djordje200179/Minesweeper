@@ -44,6 +44,29 @@ let private cellForeground = function
     | Revealed _ -> GameColors.numberOther
     | Hidden -> GameColors.textHidden
 
+let private cellView board isPlaying revealCell flagCell location : Avalonia.FuncUI.Types.IView =
+    let cell = Board.cellAt location board
+    Button.create [
+        Button.width 38.0
+        Button.height 38.0
+        Button.padding 0
+        Button.background (cellBackground cell)
+        Button.borderBrush Colors.strongBorder
+        Button.borderThickness 1
+        Button.foreground (cellForeground cell)
+        Button.fontSize 17.0
+        Button.fontWeight FontWeight.Bold
+        Button.horizontalContentAlignment HorizontalAlignment.Center
+        Button.verticalContentAlignment VerticalAlignment.Center
+        Button.content (cellText cell)
+        Button.onClick (fun _ -> revealCell location)
+        Button.onPointerPressed (fun e ->
+            if e.Properties.PointerUpdateKind = PointerUpdateKind.RightButtonPressed then
+                e.Handled <- true
+                flagCell location)
+        Button.isEnabled (isPlaying && (cell.IsHidden || cell.IsFlagged))
+    ]
+
 let private headerView board =
     StackPanel.create [
         StackPanel.horizontalAlignment HorizontalAlignment.Center
@@ -108,32 +131,12 @@ let private boardView board isPlaying revealCell flagCell =
                 UniformGrid.rows dimensions.Height
                 UniformGrid.columnSpacing 4.0
                 UniformGrid.rowSpacing 4.0
-                UniformGrid.children [
-                    for y in 0 .. dimensions.Height - 1 do
-                        for x in 0 .. dimensions.Width - 1 do
-                            let location = { Y = y; X = x }
-                            let cell = Board.cellAt location board
-                            Button.create [
-                                Button.width 38.0
-                                Button.height 38.0
-                                Button.padding 0
-                                Button.background (cellBackground cell)
-                                Button.borderBrush Colors.strongBorder
-                                Button.borderThickness 1
-                                Button.foreground (cellForeground cell)
-                                Button.fontSize 17.0
-                                Button.fontWeight FontWeight.Bold
-                                Button.horizontalContentAlignment HorizontalAlignment.Center
-                                Button.verticalContentAlignment VerticalAlignment.Center
-                                Button.content (cellText cell)
-                                Button.onClick (fun _ -> revealCell location)
-                                Button.onPointerPressed (fun e ->
-                                    if e.Properties.PointerUpdateKind = PointerUpdateKind.RightButtonPressed then
-                                        e.Handled <- true
-                                        flagCell location)
-                                Button.isEnabled (isPlaying && (cell.IsHidden || cell.IsFlagged))
-                            ]
-                ]
+                UniformGrid.children (
+                    dimensions
+                    |> Dimensions.locations
+                    |> Seq.map (cellView board isPlaying revealCell flagCell)
+                    |> Seq.toList
+                )
             ]
         )
     ]

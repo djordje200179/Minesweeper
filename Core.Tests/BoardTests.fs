@@ -127,7 +127,7 @@ let tests =
 
         testCase "flood fill reveals safe cells up to mines" (fun _ ->
             let dimensions = { Height = 3; Width = 3 }
-            let board =
+            let revealed =
                 array2D [
                     [ false; false; false ]
                     [ false; false; false ]
@@ -136,18 +136,18 @@ let tests =
                 |> MineLayout.create
                 |> Expect.wantOk "Expected a valid layout"
                 |> Board.fromLayout
-            let revealed =
-                Board.revealCell { Y = 0; X = 0 } board
+                |> Board.revealCell { Y = 0; X = 0 }
                 |> Expect.wantOk "Expected a safe reveal"
 
-            for y in 0 .. dimensions.Height - 1 do
-                for x in 0 .. dimensions.Width - 1 do
-                    let expected =
-                        if y = 2 && x = 2 then Hidden
-                        elif y >= 1 && x >= 1 then Revealed 1
-                        else Revealed 0
-                    Board.cellAt { Y = y; X = x } revealed
-                    |> Expect.equal "Cells should show the correct state" expected)
+            for location in Dimensions.locations dimensions do
+                let expected =
+                    if location.Y = 2 && location.X = 2 then Hidden
+                    elif location.Y >= 1 && location.X >= 1 then Revealed 1
+                    else Revealed 0
+
+                revealed
+                |> Board.cellAt location
+                |> Expect.equal "Cells should show the correct state" expected)
 
         testCase "flood fill leaves flagged cells untouched" (fun _ ->
             let flagged = { Y = 1; X = 1 }
