@@ -32,7 +32,9 @@ let rec private runGameLoop board =
         |> Dimensions.contains
         |> readPlayerAction
         |> processPlayerAction board
-        |> Result.bind runGameLoop
+        |> function
+            | Ok nextBoard -> runGameLoop nextBoard
+            | Error error -> Error error
 
 let private displayConfigurationError = function
     | InvalidDimensions dimensions -> eprintfn "Invalid dimensions %O: both must be positive." dimensions
