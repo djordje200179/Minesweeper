@@ -13,6 +13,11 @@ type Dimensions =
 module Dimensions =
     let area dimensions = dimensions.Height * dimensions.Width
 
+    let ofArray2D array = {
+        Height = Array2D.length1 array
+        Width = Array2D.length2 array
+    }
+
     let locations dimensions =
         seq {
             for y in 0 .. dimensions.Height - 1 do

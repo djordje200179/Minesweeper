@@ -44,10 +44,7 @@ module Board =
                 Mines = Pending minesCount
             }
 
-    let dimensions state = {
-        Height = Array2D.length1 state.Cells
-        Width = Array2D.length2 state.Cells
-    }
+    let dimensions state = Dimensions.ofArray2D state.Cells
 
     let cellAt location state = state.Cells[location.Y, location.X]
 

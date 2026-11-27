@@ -27,10 +27,7 @@ module MineLayout =
             )
             Ok (MineLayout (Array2D.copy layout))
 
-    let dimensions (MineLayout layout) = {
-        Width = Array2D.length2 layout
-        Height = Array2D.length1 layout
-    }
+    let dimensions (MineLayout layout) = Dimensions.ofArray2D layout
 
     let hasMine (MineLayout layout) location = layout[location.Y, location.X]
 
