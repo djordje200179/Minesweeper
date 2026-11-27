@@ -26,10 +26,12 @@ type RevealError =
     | MineHit of Location
 
 module Board =
+    let private hiddenCells dimensions = Array2D.create dimensions.Height dimensions.Width Hidden
+
     let fromLayout layout =
         let dimensions = MineLayout.dimensions layout
         {
-            Cells = Array2D.create dimensions.Height dimensions.Width Hidden
+            Cells = hiddenCells dimensions
             Mines = Placed layout
         }
 
@@ -40,7 +42,7 @@ module Board =
             Error (InvalidMineCount minesCount)
         else
             Ok {
-                Cells = Array2D.create dimensions.Height dimensions.Width Hidden
+                Cells = hiddenCells dimensions
                 Mines = Pending minesCount
             }
 
