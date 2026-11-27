@@ -83,7 +83,7 @@ module Board =
 
     let flagCell location state =
         let newCell =
-            match state.Cells[location.Y, location.X] with
+            match cellAt location state with
             | Hidden -> Flagged
             | Flagged -> Hidden
             | other -> other
@@ -93,17 +93,14 @@ module Board =
 
         { state with Cells = newCells  }
 
-    let countFlags =
+    let private countCells predicate =
         _.Cells
         >> Seq.cast<Cell>
-        >> Seq.filter _.IsFlagged
+        >> Seq.filter predicate
         >> Seq.length
 
-    let countHiddenCells =
-        _.Cells
-        >> Seq.cast<Cell>
-        >> Seq.filter _.IsHidden
-        >> Seq.length
+    let countFlags = countCells _.IsFlagged
+    let countHiddenCells = countCells _.IsHidden
 
     let countMines state =
         match state.Mines with
