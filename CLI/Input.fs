@@ -19,6 +19,7 @@ let private (|ParsedLocation|_|): string -> Location option =
 let rec private readLocation () =
     printf "Enter location (y x): "
     match Console.ReadLine() with
+    | null -> invalidOp "End of input."
     | ParsedLocation location -> location
     | _ -> 
         printfn "Invalid format."
