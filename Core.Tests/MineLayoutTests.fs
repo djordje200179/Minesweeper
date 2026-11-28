@@ -29,13 +29,18 @@ let tests = testList "MineLayout" [
 
     testCase "grid conversion copies the input array" <| fun _ ->
         let mines = array2D [ [ true; false ]; [ false; true ] ]
-        let layout = mines |> Grid.ofArray2D
+        let layout =
+            mines
+            |> Grid.ofArray2D
         mines[0, 0] <- false
         mines[0, 1] <- true
 
-        Grid.item { Y = 0; X = 0 } layout
+        layout
+        |> Grid.item { Y = 0; X = 0 }
         |> Expect.isTrue "The original mine should remain"
-        Grid.item { Y = 0; X = 1 } layout
+
+        layout
+        |> Grid.item { Y = 0; X = 1 }
         |> Expect.isFalse "Later changes should not add mines"
 
     testProperty "generation places the requested number of mines" <| fun (PositiveInt height) (PositiveInt width) ->
@@ -48,8 +53,8 @@ let tests = testList "MineLayout" [
     testProperty "generation avoids the specified location" <| fun (PositiveInt height) (PositiveInt width) ->
         generationInputs height width
         |> Prop.forAll <| fun (dimensions, mineCount, avoidedLocation) ->
-            let layout = MineLayout.generate dimensions mineCount avoidedLocation
-            Grid.item avoidedLocation layout
+            MineLayout.generate dimensions mineCount avoidedLocation
+            |> Grid.item avoidedLocation
             |> Expect.isFalse "The avoided location should be safe"
 
     testTheory "counts neighboring mines inside the board" [
@@ -59,6 +64,7 @@ let tests = testList "MineLayout" [
         let center = { Y = 1; X = 1 }
         let layout = MineLayout.generate { Height = 3; Width = 3 } 8 center
 
-        MineLayout.countNeighboringMines layout location
+        location
+        |> MineLayout.countNeighboringMines layout
         |> Expect.equal "Unexpected neighboring mine count" expected
 ]

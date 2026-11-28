@@ -15,9 +15,10 @@ type Game = {
     Level: Level
 }
 
-let createGame level =
-    let board =
+let createGame level = {
+    Board =
         Board.create level.Dimensions level.MinesCount
         |> Result.defaultWith (failwithf "Invalid game configuration: %A")
-
-    { Board = board; Outcome = Playing; Level = level }
+    Outcome = Playing
+    Level = level
+}

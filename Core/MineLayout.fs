@@ -15,8 +15,8 @@ module MineLayout =
             |> Dimensions.locations
             |> Seq.filter ((<>) avoidPoint)
             |> Seq.randomSample minesCount
+            |> Set.ofSeq
 
-        let mines = Set.ofSeq mines
         Grid.init dimensions (fun location -> Set.contains location mines)
 
     let countMines = Grid.count id

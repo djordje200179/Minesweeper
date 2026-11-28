@@ -13,9 +13,12 @@ let tests = testList "Grid" [
         let grid = Grid.create { Height = 1; Width = 2 } Hidden
         let updated = Grid.set location Flagged grid
 
-        Grid.item location grid
+        grid
+        |> Grid.item location
         |> Expect.equal "The original value should be preserved" Hidden
-        Grid.item location updated
+
+        updated
+        |> Grid.item location
         |> Expect.equal "The updated value should be returned" Flagged
 
     testCase "array conversion accepts zero-based arrays" <| fun _ ->
@@ -27,9 +30,12 @@ let tests = testList "Grid" [
     testCase "rows create a rectangular grid" <| fun _ ->
         let grid = Grid.ofRows [ [ 0; 1; 2 ]; [ 3; 4; 5 ] ]
 
-        Grid.dimensions grid
+        grid
+        |> Grid.dimensions
         |> Expect.equal "The grid should have the row dimensions" { Height = 2; Width = 3 }
-        Grid.item { Y = 1; X = 2 } grid
+
+        grid
+        |> Grid.item { Y = 1; X = 2 }
         |> Expect.equal "The grid should contain the row values" 5
 
     testCase "setMany applies updates to one copied grid" <| fun _ ->
@@ -39,9 +45,12 @@ let tests = testList "Grid" [
         let updated =
             Grid.setMany [ first, Flagged; second, Revealed 1 ] grid
 
-        Grid.item first updated
+        updated
+        |> Grid.item first
         |> Expect.equal "The first value should be updated" Flagged
-        Grid.item second updated
+
+        updated
+        |> Grid.item second
         |> Expect.equal "The second value should be updated" (Revealed 1)
 
     testCase "floodFill updates connected cells without changing the original grid" <| fun _ ->
@@ -52,10 +61,15 @@ let tests = testList "Grid" [
             else None
         let updated = Grid.floodFill visit { Y = 0; X = 0 } grid
 
-        Grid.item { Y = 1; X = 0 } updated
+        updated
+        |> Grid.item { Y = 1; X = 0 }
         |> Expect.equal "A connected cell should be updated" 2
-        Grid.item { Y = 1; X = 2 } updated
+
+        updated
+        |> Grid.item { Y = 1; X = 2 }
         |> Expect.equal "A disconnected cell should be unchanged" 0
-        Grid.item { Y = 0; X = 0 } grid
+
+        grid
+        |> Grid.item { Y = 0; X = 0 }
         |> Expect.equal "The original grid should be unchanged" 0
 ]

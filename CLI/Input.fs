@@ -17,11 +17,13 @@ let rec readLevel () =
 
     match choice with
     | digit when digit >= '1' && digit <= '9' ->
-        match Level.all |> List.tryItem (int (digit - '1')) with
-        | Some level -> level
-        | None ->
-            printfn "Invalid level."
-            readLevel ()
+        Level.all
+        |> List.tryItem (int (digit - '1'))
+        |> function
+            | Some level -> level
+            | None ->
+                printfn "Invalid level."
+                readLevel ()
     | _ ->
         printfn "Invalid level."
         readLevel ()

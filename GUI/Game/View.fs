@@ -108,7 +108,11 @@ let private headerView board =
                                 TextBlock.fontWeight FontWeight.Bold
                                 TextBlock.foreground Colors.text
                                 TextBlock.horizontalAlignment HorizontalAlignment.Center
-                                TextBlock.text (string (Board.countAvailableFlags board))
+
+                                board
+                                |> Board.countAvailableFlags
+                                |> string
+                                |> TextBlock.text
                             ]
                         ]
                     ]
