@@ -4,6 +4,7 @@ open Expecto
 open Expecto.Flip
 open FsCheck
 open FsCheck.FSharp
+open Minesweeper.Grid
 open Minesweeper.MineLayout
 open Minesweeper.Geometry
 
@@ -20,46 +21,35 @@ let private generationInputs height width =
 
 [<Tests>]
 let tests = testList "MineLayout" [
-    testCase "creates a layout independent of its input array" <| fun _ ->
+    testCase "an empty grid is accepted" <| fun _ ->
+        let dimensions = { Height = 0; Width = 0 }
+        Grid.create dimensions false
+        |> Grid.dimensions
+        |> Expect.equal "The empty grid should be accepted" dimensions
+
+    testCase "grid conversion copies the input array" <| fun _ ->
         let mines = array2D [ [ true; false ]; [ false; true ] ]
-        let layout =
-            MineLayout.create mines
-            |> Expect.wantOk "Expected a valid layout"
+        let layout = mines |> Grid.ofArray2D
         mines[0, 0] <- false
         mines[0, 1] <- true
 
-        MineLayout.hasMine layout { Y = 0; X = 0 }
+        Grid.item { Y = 0; X = 0 } layout
         |> Expect.isTrue "The original mine should remain"
-        MineLayout.hasMine layout { Y = 0; X = 1 }
+        Grid.item { Y = 0; X = 1 } layout
         |> Expect.isFalse "Later changes should not add mines"
-
-    testCase "rejects an empty layout height" <| fun _ ->
-        Array2D.zeroCreate 0 2
-        |> MineLayout.create
-        |> Expect.equal "Height must be positive" (Error EmptyLayout)
-
-    testCase "rejects an empty layout width" <| fun _ ->
-        Array2D.zeroCreate 2 0
-        |> MineLayout.create
-        |> Expect.equal "Width must be positive" (Error EmptyLayout)
-
-    testCase "rejects non-zero-based arrays" <| fun _ ->
-        Array2D.createBased 1 1 1 1 false
-        |> MineLayout.create
-        |> Expect.equal "Array indices must start at zero" (Error NonZeroBasedLayout)
 
     testProperty "generation places the requested number of mines" <| fun (PositiveInt height) (PositiveInt width) ->
         generationInputs height width
         |> Prop.forAll <| fun (dimensions, mineCount, avoidedLocation) ->
             MineLayout.generate dimensions mineCount avoidedLocation
-            |> MineLayout.countTotalMines
+            |> MineLayout.countMines
             |> Expect.equal "Mine count should match" mineCount
 
     testProperty "generation avoids the specified location" <| fun (PositiveInt height) (PositiveInt width) ->
         generationInputs height width
         |> Prop.forAll <| fun (dimensions, mineCount, avoidedLocation) ->
             let layout = MineLayout.generate dimensions mineCount avoidedLocation
-            MineLayout.hasMine layout avoidedLocation
+            Grid.item avoidedLocation layout
             |> Expect.isFalse "The avoided location should be safe"
 
     testTheory "counts neighboring mines inside the board" [

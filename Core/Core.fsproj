@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <Compile Include="Geometry.fs" />
+    <Compile Include="Grid.fs" />
     <Compile Include="MineLayout.fs" />
     <Compile Include="Board.fs" />
     <Compile Include="Level.fs" />

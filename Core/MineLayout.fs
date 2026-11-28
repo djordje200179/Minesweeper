@@ -1,36 +1,11 @@
 ﻿module Minesweeper.MineLayout
 
 open Geometry
+open Grid
 
-type MineLayout = private MineLayout of bool array2d
-
-type MineLayoutConfigurationError =
-    | EmptyLayout
-    | NonZeroBasedLayout
+type MineLayout = bool Grid
 
 module MineLayout =
-    let create layout =
-        if Array2D.length1 layout = 0 || Array2D.length2 layout = 0 then
-            Error EmptyLayout
-        elif layout.GetLowerBound(0) <> 0 || layout.GetLowerBound(1) <> 0 then
-            Error NonZeroBasedLayout
-        else
-            assert (
-                layout
-                |> Seq.cast<bool>
-                |> Seq.contains true
-            )
-            assert (
-                layout
-                |> Seq.cast<bool>
-                |> Seq.contains false
-            )
-            Ok (MineLayout (Array2D.copy layout))
-
-    let dimensions (MineLayout layout) = Dimensions.ofArray2D layout
-
-    let hasMine (MineLayout layout) location = layout[location.Y, location.X]
-
     let generate dimensions minesCount avoidPoint =
         assert (Dimensions.contains dimensions avoidPoint)
         assert (minesCount > 0 && minesCount < Dimensions.area dimensions)
@@ -41,18 +16,12 @@ module MineLayout =
             |> Seq.filter ((<>) avoidPoint)
             |> Seq.randomSample minesCount
 
-        let layout = Array2D.zeroCreate dimensions.Height dimensions.Width
-        for mine in mines do
-            layout[mine.Y, mine.X] <- true
-        MineLayout layout
+        let mines = Set.ofSeq mines
+        Grid.init dimensions (fun location -> Set.contains location mines)
 
-    let countTotalMines (MineLayout layout) =
-        layout
-        |> Seq.cast<bool>
-        |> Seq.filter id
-        |> Seq.length
+    let countMines = Grid.count id
 
     let countNeighboringMines layout =
-        Location.neighbours (dimensions layout)
-        >> Seq.filter (hasMine layout)
+        Location.neighbours (Grid.dimensions layout)
+        >> Seq.filter (fun location -> Grid.item location layout)
         >> Seq.length

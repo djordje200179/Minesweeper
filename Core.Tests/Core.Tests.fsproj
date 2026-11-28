@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <Compile Include="DimensionsTests.fs" />
+    <Compile Include="GridTests.fs" />
     <Compile Include="LocationTests.fs" />
     <Compile Include="MineLayoutTests.fs" />
     <Compile Include="BoardTests.fs" />

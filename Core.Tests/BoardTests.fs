@@ -6,6 +6,7 @@ open FsCheck
 open FsCheck.FSharp
 open Minesweeper.Board
 open Minesweeper.Geometry
+open Minesweeper.Grid
 open Minesweeper.Level
 open Minesweeper.MineLayout
 
@@ -28,18 +29,14 @@ let tests = testList "Board" [
 
     testCase "a fixed layout can hit a mine on the first reveal" <| fun _ ->
         let mine = { Y = 0; X = 0 }
-        array2D [ [ true; false ] ]
-        |> MineLayout.create
-        |> Expect.wantOk "Expected a valid layout"
+        Grid.ofRows [ [ true; false ] ]
         |> Board.fromLayout
         |> Board.revealCell mine
         |> Expect.equal "The supplied mine should not move" (Error (MineHit mine))
 
     testCase "a fixed layout reveals the supplied mine count" <| fun _ ->
         let safe = { Y = 0; X = 1 }
-        array2D [ [ true; false ] ]
-        |> MineLayout.create
-        |> Expect.wantOk "Expected a valid layout"
+        Grid.ofRows [ [ true; false ] ]
         |> Board.fromLayout
         |> Board.revealCell safe
         |> Expect.wantOk "The supplied cell should be safe"
@@ -111,13 +108,11 @@ let tests = testList "Board" [
 
     testCase "flood fill reveals safe cells up to mines" <| fun _ ->
         let revealed =
-            array2D [
+            Grid.ofRows [
                 [ false; false; false ]
                 [ false; false; false ]
                 [ false; false; true ]
             ]
-            |> MineLayout.create
-            |> Expect.wantOk "Expected a valid layout"
             |> Board.fromLayout
             |> Board.revealCell { Y = 0; X = 0 }
             |> Expect.wantOk "Expected a safe reveal"
@@ -135,13 +130,11 @@ let tests = testList "Board" [
     testCase "flood fill leaves flagged cells untouched" <| fun _ ->
         let flagged = { Y = 1; X = 1 }
 
-        array2D [
+        Grid.ofRows [
             [ false; false; false ]
             [ false; false; false ]
             [ false; false; true ]
         ]
-        |> MineLayout.create
-        |> Expect.wantOk "Expected a valid layout"
         |> Board.fromLayout
         |> Board.flagCell flagged
         |> Board.revealCell { Y = 0; X = 0 }

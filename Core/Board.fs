@@ -1,6 +1,7 @@
 ﻿module Minesweeper.Board
 
 open Geometry
+open Grid
 open MineLayout
 
 [<Struct>]
@@ -14,7 +15,7 @@ type MinePlacement =
     | Placed of layout: MineLayout
 
 type Board = private {
-    Cells: Cell array2d
+    Cells: Cell Grid
     Mines: MinePlacement
 }
 
@@ -26,10 +27,10 @@ type RevealError =
     | MineHit of Location
 
 module Board =
-    let private hiddenCells dimensions = Array2D.create dimensions.Height dimensions.Width Hidden
+    let private hiddenCells dimensions = Grid.create dimensions Hidden
 
     let fromLayout layout =
-        let dimensions = MineLayout.dimensions layout
+        let dimensions = Grid.dimensions layout
         {
             Cells = hiddenCells dimensions
             Mines = Placed layout
@@ -46,9 +47,9 @@ module Board =
                 Mines = Pending minesCount
             }
 
-    let dimensions state = Dimensions.ofArray2D state.Cells
+    let dimensions = _.Cells >> Grid.dimensions
 
-    let cellAt location state = state.Cells[location.Y, location.X]
+    let cellAt location state = Grid.item location state.Cells
 
     [<TailCall>]
     let rec revealCell location state =
@@ -57,29 +58,18 @@ module Board =
         | Pending minesCount ->
             let layout = MineLayout.generate (dimensions state) minesCount location
             revealCell location { state with Mines = Placed layout }
-        | Placed layout when (MineLayout.hasMine layout location) -> Error (MineHit location)
+        | Placed layout when Grid.item location layout -> Error (MineHit location)
         | Placed layout ->
-            let newCells = Array2D.copy state.Cells
+            let reveal current = function
+                | Hidden ->
+                    let neighbouringMines = MineLayout.countNeighboringMines layout current
+                    let next =
+                        if neighbouringMines = 0 then Location.neighbours (dimensions state) current
+                        else Seq.empty
+                    Some (Revealed neighbouringMines, next)
+                | _ -> None
 
-            let rec floodFill = function
-                | [] -> ()
-                | location :: rest when not newCells[location.Y, location.X].IsHidden -> floodFill rest
-                | location :: rest ->
-                    let neighbouringMines = MineLayout.countNeighboringMines layout location
-                    newCells[location.Y, location.X] <- Revealed neighbouringMines
-
-                    if neighbouringMines = 0 then
-                        let neighbours =
-                            location
-                            |> Location.neighbours (dimensions state)
-                            |> List.ofSeq
-                        floodFill (neighbours @ rest)
-                    else
-                        floodFill rest
-
-            floodFill [location]
-
-            Ok { state with Cells = newCells }
+            Ok { state with Cells = Grid.floodFill reveal location state.Cells }
 
     let flagCell location state =
         let newCell =
@@ -88,16 +78,9 @@ module Board =
             | Flagged -> Hidden
             | other -> other
 
-        let newCells = Array2D.copy state.Cells
-        newCells[location.Y, location.X] <- newCell
+        { state with Cells = Grid.set location newCell state.Cells }
 
-        { state with Cells = newCells  }
-
-    let private countCells predicate =
-        _.Cells
-        >> Seq.cast<Cell>
-        >> Seq.filter predicate
-        >> Seq.length
+    let private countCells predicate = _.Cells >> Grid.count predicate
 
     let countFlags = countCells _.IsFlagged
     let countHiddenCells = countCells _.IsHidden
@@ -105,7 +88,7 @@ module Board =
     let countMines state =
         match state.Mines with
         | Pending minesCount -> minesCount
-        | Placed layout -> MineLayout.countTotalMines layout
+        | Placed layout -> MineLayout.countMines layout
 
     let countAvailableFlags state = countMines state - countFlags state
     let isCleared state = countAvailableFlags state = countHiddenCells state

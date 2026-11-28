@@ -45,4 +45,4 @@ dotnet test Core.Tests
 
 ## Fixed mine layouts
 
-`MineLayout.create` accepts a non-empty, zero-based 2D Boolean array (`true` for a mine) with at least one mine and one safe cell. Pass the layout from a successful result to `Board.fromLayout`.
+A mine layout is a `Grid<bool>`. Create one from rows with `Grid.ofRows` or convert a 2D Boolean array with `Grid.ofArray2D` (`true` for a mine), then pass the grid to `Board.fromLayout`.
