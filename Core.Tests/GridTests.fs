@@ -8,6 +8,12 @@ open Minesweeper.Grid
 
 [<Tests>]
 let tests = testList "Grid" [
+    testCase "an empty grid is accepted" <| fun _ ->
+        let dimensions = { Height = 0; Width = 0 }
+        Grid.create dimensions false
+        |> Grid.dimensions
+        |> Expect.equal "The empty grid should be accepted" dimensions
+
     testCase "setting a cell leaves the original grid unchanged" <| fun _ ->
         let location = { Y = 0; X = 1 }
         let grid = Grid.create { Height = 1; Width = 2 } Hidden

@@ -21,12 +21,6 @@ let private generationInputs height width =
 
 [<Tests>]
 let tests = testList "MineLayout" [
-    testCase "an empty grid is accepted" <| fun _ ->
-        let dimensions = { Height = 0; Width = 0 }
-        Grid.create dimensions false
-        |> Grid.dimensions
-        |> Expect.equal "The empty grid should be accepted" dimensions
-
     testProperty "generation places the requested number of mines" <| fun (PositiveInt height) (PositiveInt width) ->
         generationInputs height width
         |> Prop.forAll <| fun (dimensions, mineCount, avoidedLocation) ->
