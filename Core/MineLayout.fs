@@ -21,7 +21,8 @@ module MineLayout =
 
     let countMines = Grid.count id
 
-    let countNeighboringMines layout =
-        Location.neighbours (Grid.dimensions layout)
-        >> Seq.filter (fun location -> Grid.item location layout)
-        >> Seq.length
+    let countNeighboringMines location layout =
+        location
+        |> Location.neighbours (Grid.dimensions layout)
+        |> Seq.filter (fun neighbour -> Grid.item neighbour layout)
+        |> Seq.length

@@ -64,7 +64,7 @@ let tests = testList "MineLayout" [
         let center = { Y = 1; X = 1 }
         let layout = MineLayout.generate { Height = 3; Width = 3 } 8 center
 
-        location
-        |> MineLayout.countNeighboringMines layout
+        layout
+        |> MineLayout.countNeighboringMines location
         |> Expect.equal "Unexpected neighboring mine count" expected
 ]

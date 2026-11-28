@@ -62,7 +62,7 @@ module Board =
         | Placed layout ->
             let reveal current = function
                 | Hidden ->
-                    let neighbouringMines = MineLayout.countNeighboringMines layout current
+                    let neighbouringMines = MineLayout.countNeighboringMines current layout
                     let next =
                         if neighbouringMines = 0 then Location.neighbours (dimensions state) current
                         else Seq.empty
