@@ -1,8 +1,10 @@
 ﻿module Minesweeper.GUI.Game.View
 
 open Avalonia
+open Avalonia.Automation
 open Avalonia.Controls
 open Avalonia.FuncUI
+open Avalonia.FuncUI.Builder
 open Avalonia.FuncUI.DSL
 open Avalonia.Input
 open Avalonia.Layout
@@ -45,33 +47,72 @@ let private cellForeground = function
     | Revealed _ -> GameColors.numberOther
     | Hidden -> GameColors.textHidden
 
+let private cellLabel location cell =
+    let state =
+        match cell with
+        | Hidden -> "hidden"
+        | Flagged -> "flagged"
+        | Revealed 1 -> "revealed, 1 neighboring mine"
+        | Revealed count -> $"revealed, {count} neighboring mines"
+
+    $"Row {location.Y}, column {location.X}: {state}"
+
 let private cellView board isPlaying revealCell flagCell location : Avalonia.FuncUI.Types.IView =
     let cell = Board.cellAt location board
-    Button.create [
-        Button.width 38.0
-        Button.height 38.0
-        Button.padding 0
-        Button.background (cellBackground cell)
-        Button.borderBrush Colors.strongBorder
-        Button.borderThickness 1
-        Button.foreground (cellForeground cell)
-        Button.fontSize 17.0
-        Button.fontWeight FontWeight.Bold
-        Button.horizontalContentAlignment HorizontalAlignment.Center
-        Button.verticalContentAlignment VerticalAlignment.Center
-        Button.content (cellText cell)
-        Button.onClick (fun _ -> revealCell location)
-        Button.onPointerPressed (fun e ->
-            if e.Properties.PointerUpdateKind = PointerUpdateKind.RightButtonPressed then
-                e.Handled <- true
-                flagCell location)
-        Button.isEnabled (isPlaying && (cell.IsHidden || cell.IsFlagged))
-    ]
+    let label = cellLabel location cell
 
-let private headerView board =
+    if isPlaying && (cell.IsHidden || cell.IsFlagged) then
+        Button.create [
+            Button.width 38.0
+            Button.height 38.0
+            Button.padding 0
+            Button.background (cellBackground cell)
+            Button.borderBrush Colors.strongBorder
+            Button.borderThickness 1
+            Button.cornerRadius 5
+            Button.foreground (cellForeground cell)
+            Button.fontSize 17.0
+            Button.fontWeight FontWeight.Bold
+            Button.horizontalContentAlignment HorizontalAlignment.Center
+            Button.verticalContentAlignment VerticalAlignment.Center
+            AttrBuilder<Button>.CreateProperty(AutomationProperties.NameProperty, label, ValueNone)
+            Button.content (cellText cell)
+            Button.onClick (fun _ -> revealCell location)
+            Button.onPointerPressed (fun e ->
+                if e.Properties.PointerUpdateKind = PointerUpdateKind.RightButtonPressed then
+                    e.Handled <- true
+                    flagCell location)
+            Button.onKeyDown (fun e ->
+                if e.Key = Key.F then
+                    e.Handled <- true
+                    flagCell location)
+        ]
+    else
+        ViewBuilder.Create<Label> [
+            Label.width 38.0
+            Label.height 38.0
+            Label.padding 0
+            Label.background (cellBackground cell)
+            Label.borderBrush Colors.surfaceBorder
+            Label.borderThickness 1
+            Label.cornerRadius 5
+            Label.horizontalContentAlignment HorizontalAlignment.Center
+            Label.verticalContentAlignment VerticalAlignment.Center
+            AttrBuilder<Label>.CreateProperty(AutomationProperties.NameProperty, label, ValueNone)
+            Label.content (
+                TextBlock.create [
+                    TextBlock.foreground (cellForeground cell)
+                    TextBlock.fontSize 17.0
+                    TextBlock.fontWeight FontWeight.Bold
+                    TextBlock.text (cellText cell)
+                ]
+            )
+        ]
+
+let private headerView board levelName =
     StackPanel.create [
         StackPanel.horizontalAlignment HorizontalAlignment.Center
-        StackPanel.spacing 14.0
+        StackPanel.spacing 10.0
         StackPanel.children [
             TextBlock.create [
                 TextBlock.fontSize 30.0
@@ -80,39 +121,58 @@ let private headerView board =
                 TextBlock.horizontalAlignment HorizontalAlignment.Center
                 TextBlock.text "Minesweeper"
             ]
-            TextBlock.create [
-                TextBlock.fontSize 14.0
-                TextBlock.foreground Colors.textMuted
-                TextBlock.horizontalAlignment HorizontalAlignment.Center
-                TextBlock.text "A little logic, one careful click at a time."
-            ]
             Border.create [
+                Border.width 260.0
                 Border.background Colors.surface
                 Border.borderBrush Colors.surfaceBorder
                 Border.borderThickness 1
                 Border.cornerRadius 10
-                Border.padding (14.0, 8.0)
+                Border.padding (16.0, 8.0)
                 Border.horizontalAlignment HorizontalAlignment.Center
                 Border.child (
-                    StackPanel.create [
-                        StackPanel.orientation Orientation.Vertical
-                        StackPanel.horizontalAlignment HorizontalAlignment.Center
-                        StackPanel.children [
-                            TextBlock.create [
-                                TextBlock.fontSize 11.0
-                                TextBlock.foreground Colors.textMuted
-                                TextBlock.text "MINES LEFT"
+                    Grid.create [
+                        Grid.columnDefinitions "*,*"
+                        Grid.children [
+                            StackPanel.create [
+                                StackPanel.horizontalAlignment HorizontalAlignment.Center
+                                StackPanel.children [
+                                    TextBlock.create [
+                                        TextBlock.fontSize 11.0
+                                        TextBlock.foreground Colors.textMuted
+                                        TextBlock.horizontalAlignment HorizontalAlignment.Center
+                                        TextBlock.text "LEVEL"
+                                    ]
+                                    TextBlock.create [
+                                        TextBlock.fontSize 18.0
+                                        TextBlock.fontWeight FontWeight.Bold
+                                        TextBlock.foreground Colors.text
+                                        TextBlock.horizontalAlignment HorizontalAlignment.Center
+                                        TextBlock.text levelName
+                                    ]
+                                ]
                             ]
-                            TextBlock.create [
-                                TextBlock.fontSize 22.0
-                                TextBlock.fontWeight FontWeight.Bold
-                                TextBlock.foreground Colors.text
-                                TextBlock.horizontalAlignment HorizontalAlignment.Center
+                            StackPanel.create [
+                                Grid.column 1
+                                StackPanel.horizontalAlignment HorizontalAlignment.Center
+                                StackPanel.children [
+                                    TextBlock.create [
+                                        TextBlock.fontSize 11.0
+                                        TextBlock.foreground Colors.textMuted
+                                        TextBlock.horizontalAlignment HorizontalAlignment.Center
+                                        TextBlock.text "MINES LEFT"
+                                    ]
+                                    TextBlock.create [
+                                        TextBlock.fontSize 18.0
+                                        TextBlock.fontWeight FontWeight.Bold
+                                        TextBlock.foreground Colors.text
+                                        TextBlock.horizontalAlignment HorizontalAlignment.Center
 
-                                board
-                                |> Board.countAvailableFlags
-                                |> string
-                                |> TextBlock.text
+                                        board
+                                        |> Board.countAvailableFlags
+                                        |> string
+                                        |> TextBlock.text
+                                    ]
+                                ]
                             ]
                         ]
                     ]
@@ -148,26 +208,35 @@ let private boardView board isPlaying revealCell flagCell =
 
 let private controlsView newGame changeLevel =
     StackPanel.create [
-        Grid.row 4
+        Grid.row 3
         StackPanel.orientation Orientation.Horizontal
         StackPanel.horizontalAlignment HorizontalAlignment.Center
         StackPanel.spacing 8.0
         StackPanel.children [
             Button.create [
-                Button.width 150.0
+                Button.width 124.0
                 Button.height 42.0
+                Button.horizontalContentAlignment HorizontalAlignment.Center
                 Button.background Colors.accent
                 Button.foreground Colors.accentText
                 Button.borderThickness 0
+                Button.cornerRadius 8
                 Button.fontSize 15.0
                 Button.fontWeight FontWeight.SemiBold
                 Button.content "New game"
                 Button.onClick (ignore >> newGame)
             ]
             Button.create [
+                Button.width 124.0
                 Button.height 42.0
+                Button.horizontalContentAlignment HorizontalAlignment.Center
                 Button.background Colors.surface
+                Button.borderBrush Colors.surfaceBorder
+                Button.borderThickness 1
+                Button.cornerRadius 8
                 Button.foreground Colors.text
+                Button.fontSize 15.0
+                Button.fontWeight FontWeight.SemiBold
                 Button.content "Change level"
                 Button.onClick (ignore >> changeLevel)
             ]
@@ -177,20 +246,19 @@ let private controlsView newGame changeLevel =
 let private gameView current revealCell flagCell newGame changeLevel =
     let board = current.Board
     let isPlaying = current.Outcome.IsPlaying
+    let status, statusColor =
+        match current.Outcome with
+        | Playing -> "Reveal: click or Enter  ·  Flag: right click or F", Colors.textMuted
+        | Won -> "Board cleared!", Colors.success
+        | Lost _ -> "Game over", Colors.error
 
     Grid.create [
-        Grid.rowDefinitions "Auto,Auto,*,Auto,Auto"
+        Grid.rowDefinitions "Auto,*,Auto,Auto"
         Grid.rowSpacing 8.0
         Grid.children [
-            headerView board
-            TextBlock.create [
-                Grid.row 1
-                TextBlock.foreground Colors.textMuted
-                TextBlock.horizontalAlignment HorizontalAlignment.Center
-                TextBlock.text $"Level: {current.Level.Name}"
-            ]
+            headerView board current.Level.Name
             ScrollViewer.create [
-                Grid.row 2
+                Grid.row 1
                 ScrollViewer.horizontalAlignment HorizontalAlignment.Center
                 ScrollViewer.verticalAlignment VerticalAlignment.Center
                 ScrollViewer.horizontalScrollBarVisibility ScrollBarVisibility.Auto
@@ -198,11 +266,13 @@ let private gameView current revealCell flagCell newGame changeLevel =
                 ScrollViewer.content (boardView board isPlaying revealCell flagCell)
             ]
             TextBlock.create [
-                Grid.row 3
+                Grid.row 2
                 TextBlock.fontSize 13.0
-                TextBlock.foreground Colors.textMuted
+                TextBlock.foreground statusColor
                 TextBlock.horizontalAlignment HorizontalAlignment.Center
-                TextBlock.text "Left click to reveal  ·  Right click to flag"
+                TextBlock.textAlignment TextAlignment.Center
+                TextBlock.textWrapping TextWrapping.Wrap
+                TextBlock.text status
             ]
             controlsView newGame changeLevel
         ]
@@ -249,24 +319,30 @@ let createMainView () =
         let screen : Avalonia.FuncUI.Types.IView =
             match game.Current with
             | None ->
-                Border.create [
-                    Border.verticalAlignment VerticalAlignment.Center
-                    Border.child (Minesweeper.GUI.Menu.View.create selectLevel)
+                ScrollViewer.create [
+                    ScrollViewer.horizontalScrollBarVisibility ScrollBarVisibility.Disabled
+                    ScrollViewer.verticalScrollBarVisibility ScrollBarVisibility.Auto
+                    ScrollViewer.content (Minesweeper.GUI.Menu.View.create selectLevel)
                 ]
             | Some current ->
                 gameView current revealCell flagCell newGame changeLevel
+
+        let result =
+            game.Current
+            |> Option.filter (fun current -> not current.Outcome.IsPlaying && not resultDismissed.Current)
 
         Grid.create [
             Grid.children [
                 Border.create [
                     Border.background Colors.background
                     Border.padding 24
+                    Border.isEnabled (Option.isNone result)
                     Border.child screen
                 ]
-                match game.Current with
-                | Some current when not current.Outcome.IsPlaying && not resultDismissed.Current ->
+                match result with
+                | Some current ->
                     ResultView.create current.Outcome newGame (fun () -> resultDismissed.Set true)
-                | _ -> ()
+                | None -> ()
             ]
         ]
     )

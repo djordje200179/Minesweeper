@@ -12,6 +12,8 @@ type MainWindow() =
         base.Title <- "Minesweeper"
         base.Width <- 500.0
         base.Height <- 720.0
+        base.MinWidth <- 320.0
+        base.MinHeight <- 400.0
         base.Content <- View.createMainView ()
 
 type App() =

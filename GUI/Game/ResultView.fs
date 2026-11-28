@@ -19,7 +19,7 @@ let private resultTitle = function
 
 let private resultMessage = function
     | Won -> "You found all the safe cells."
-    | Lost location -> $"You hit a mine at {location}."
+    | Lost location -> $"You hit a mine at row {location.Y}, column {location.X}."
     | Playing -> ""
 
 let create outcome newGame dismiss =
@@ -48,6 +48,8 @@ let create outcome newGame dismiss =
                             ]
                             TextBlock.create [
                                 TextBlock.horizontalAlignment HorizontalAlignment.Center
+                                TextBlock.textAlignment TextAlignment.Center
+                                TextBlock.textWrapping TextWrapping.Wrap
                                 TextBlock.foreground Colors.dialogText
                                 TextBlock.text (resultMessage outcome)
                             ]

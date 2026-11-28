@@ -26,7 +26,7 @@ dotnet run --project GUI
 
 - **Levels:** Beginner (9×9, 10 mines), Intermediate (16×16, 40 mines), and Expert (30 columns × 16 rows, 99 mines), defined in `Core/Level.fs`.
 - **Command line:** Choose a level by number, then enter `r` to reveal or `f` to flag/unflag and enter the row and column as `y x`. Coordinates start at zero.
-- **Graphical interface:** Choose a level from the start menu. Use **New game** to restart that level or **Change level** to return to the menu. Left-click to reveal and right-click to flag/unflag.
+- **Graphical interface:** Choose a level from the start menu. Use **New game** to restart that level or **Change level** to return to the menu. Left-click to reveal and right-click to flag/unflag. With the keyboard, use Tab to select a cell, Enter or Space to reveal it, and F to flag/unflag it. Game results use zero-based row and column numbers.
 
 The first reveal is safe on randomly generated boards. Fixed layouts do not have this guarantee.
 
