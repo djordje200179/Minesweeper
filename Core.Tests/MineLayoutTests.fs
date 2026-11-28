@@ -21,19 +21,21 @@ let private generationInputs height width =
 
 [<Tests>]
 let tests = testList "MineLayout" [
-    testProperty "generation places the requested number of mines" <| fun (PositiveInt height) (PositiveInt width) ->
-        generationInputs height width
-        |> Prop.forAll <| fun (dimensions, mineCount, avoidedLocation) ->
-            MineLayout.generate dimensions mineCount avoidedLocation
-            |> MineLayout.countMines
-            |> Expect.equal "Mine count should match" mineCount
+    testList "generation" [
+        testProperty "places the requested number of mines" <| fun (PositiveInt height) (PositiveInt width) ->
+            generationInputs height width
+            |> Prop.forAll <| fun (dimensions, mineCount, avoidedLocation) ->
+                MineLayout.generate dimensions mineCount avoidedLocation
+                |> MineLayout.countMines
+                |> Expect.equal "Mine count should match" mineCount
 
-    testProperty "generation avoids the specified location" <| fun (PositiveInt height) (PositiveInt width) ->
-        generationInputs height width
-        |> Prop.forAll <| fun (dimensions, mineCount, avoidedLocation) ->
-            MineLayout.generate dimensions mineCount avoidedLocation
-            |> Grid.item avoidedLocation
-            |> Expect.isFalse "The avoided location should be safe"
+        testProperty "avoids the specified location" <| fun (PositiveInt height) (PositiveInt width) ->
+            generationInputs height width
+            |> Prop.forAll <| fun (dimensions, mineCount, avoidedLocation) ->
+                MineLayout.generate dimensions mineCount avoidedLocation
+                |> Grid.item avoidedLocation
+                |> Expect.isFalse "The avoided location should be safe"
+    ]
 
     testTheory "counts neighboring mines inside the board" [
         { Y = 1; X = 1 }, 8

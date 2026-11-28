@@ -8,11 +8,24 @@ open Minesweeper.Grid
 
 [<Tests>]
 let tests = testList "Grid" [
-    testCase "an empty grid is accepted" <| fun _ ->
-        let dimensions = { Height = 0; Width = 0 }
-        Grid.create dimensions false
-        |> Grid.dimensions
-        |> Expect.equal "The empty grid should be accepted" dimensions
+    testList "creation" [
+        testCase "an empty grid is accepted" <| fun _ ->
+            let dimensions = { Height = 0; Width = 0 }
+            Grid.create dimensions false
+            |> Grid.dimensions
+            |> Expect.equal "The empty grid should be accepted" dimensions
+
+        testCase "rows create a rectangular grid" <| fun _ ->
+            let grid = Grid.ofRows [ [ 0; 1; 2 ]; [ 3; 4; 5 ] ]
+
+            grid
+            |> Grid.dimensions
+            |> Expect.equal "The grid should have the row dimensions" { Height = 2; Width = 3 }
+
+            grid
+            |> Grid.item { Y = 1; X = 2 }
+            |> Expect.equal "The grid should contain the row values" 5
+    ]
 
     testCase "setting a cell leaves the original grid unchanged" <| fun _ ->
         let location = { Y = 0; X = 1 }
@@ -31,18 +44,7 @@ let tests = testList "Grid" [
         |> Grid.item { Y = 0; X = 0 }
         |> Expect.equal "Other cells should remain unchanged" Hidden
 
-    testCase "rows create a rectangular grid" <| fun _ ->
-        let grid = Grid.ofRows [ [ 0; 1; 2 ]; [ 3; 4; 5 ] ]
-
-        grid
-        |> Grid.dimensions
-        |> Expect.equal "The grid should have the row dimensions" { Height = 2; Width = 3 }
-
-        grid
-        |> Grid.item { Y = 1; X = 2 }
-        |> Expect.equal "The grid should contain the row values" 5
-
-    testCase "floodFill updates connected cells without changing the original grid" <| fun _ ->
+    testCase "flood fill updates connected cells without changing the original grid" <| fun _ ->
         let dimensions = { Height = 2; Width = 3 }
         let grid = Grid.ofRows [ [ 0; 1; 0 ]; [ 0; 1; 0 ] ]
         let visit location value =
