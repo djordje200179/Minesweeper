@@ -15,23 +15,17 @@ module Grid =
 
     let ofRows rows = Grid (array2D rows)
 
-    let ofArray2D (cells: 'T array2d) =
-        assert (cells.GetLowerBound 0 = 0)
-        assert (cells.GetLowerBound 1 = 0)
-        Array2D.copy cells
-        |> Grid
-
-    let dimensions (Grid cells) = Dimensions.ofArray2D cells
+    let dimensions (Grid cells) = {
+        Height = Array2D.length1 cells
+        Width = Array2D.length2 cells
+    }
 
     let item location (Grid cells) = cells[location.Y, location.X]
 
-    let setMany updates (Grid cells) =
+    let set location value (Grid cells) =
         let updated = Array2D.copy cells
-        for location, value in updates do
-            updated[location.Y, location.X] <- value
+        updated[location.Y, location.X] <- value
         Grid updated
-
-    let set location value = setMany [ location, value ]
 
     let floodFill visit start (Grid cells) =
         let updated = Array2D.copy cells

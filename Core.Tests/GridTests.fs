@@ -21,11 +21,9 @@ let tests = testList "Grid" [
         |> Grid.item location
         |> Expect.equal "The updated value should be returned" Flagged
 
-    testCase "array conversion accepts zero-based arrays" <| fun _ ->
-        array2D [ [ true ] ]
-        |> Grid.ofArray2D
+        updated
         |> Grid.item { Y = 0; X = 0 }
-        |> Expect.isTrue "The value should be available in the grid"
+        |> Expect.equal "Other cells should remain unchanged" Hidden
 
     testCase "rows create a rectangular grid" <| fun _ ->
         let grid = Grid.ofRows [ [ 0; 1; 2 ]; [ 3; 4; 5 ] ]
@@ -37,21 +35,6 @@ let tests = testList "Grid" [
         grid
         |> Grid.item { Y = 1; X = 2 }
         |> Expect.equal "The grid should contain the row values" 5
-
-    testCase "setMany applies updates to one copied grid" <| fun _ ->
-        let first = { Y = 0; X = 0 }
-        let second = { Y = 0; X = 1 }
-        let grid = Grid.create { Height = 1; Width = 2 } Hidden
-        let updated =
-            Grid.setMany [ first, Flagged; second, Revealed 1 ] grid
-
-        updated
-        |> Grid.item first
-        |> Expect.equal "The first value should be updated" Flagged
-
-        updated
-        |> Grid.item second
-        |> Expect.equal "The second value should be updated" (Revealed 1)
 
     testCase "floodFill updates connected cells without changing the original grid" <| fun _ ->
         let dimensions = { Height = 2; Width = 3 }

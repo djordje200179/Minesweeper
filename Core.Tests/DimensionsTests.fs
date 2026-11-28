@@ -8,11 +8,6 @@ open Minesweeper.Geometry
 
 [<Tests>]
 let tests = testList "Dimensions" [
-    testCase "ofArray2D gets the dimensions of a rectangular array" <| fun _ ->
-        Array2D.create 2 3 false
-        |> Dimensions.ofArray2D
-        |> Expect.equal "Height and width should match the array" { Height = 2; Width = 3 }
-
     testProperty "locations visit every cell in row-major order" <| fun (NonNegativeInt height) (NonNegativeInt width) ->
         let expected = List.init (height * width) <| fun i -> { Y = i / width; X = i % width }
 

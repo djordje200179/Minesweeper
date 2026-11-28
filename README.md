@@ -45,4 +45,4 @@ dotnet test Core.Tests
 
 ## Fixed mine layouts
 
-A mine layout is a `Grid<bool>`. Create one from rows with `Grid.ofRows` or convert a 2D Boolean array with `Grid.ofArray2D` (`true` for a mine), then pass the grid to `Board.fromLayout`.
+A mine layout is a `Grid<bool>`. Create one from rows with `Grid.ofRows` (`true` for a mine), then pass the grid to `Board.fromLayout`.

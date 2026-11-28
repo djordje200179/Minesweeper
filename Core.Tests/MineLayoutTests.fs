@@ -27,22 +27,6 @@ let tests = testList "MineLayout" [
         |> Grid.dimensions
         |> Expect.equal "The empty grid should be accepted" dimensions
 
-    testCase "grid conversion copies the input array" <| fun _ ->
-        let mines = array2D [ [ true; false ]; [ false; true ] ]
-        let layout =
-            mines
-            |> Grid.ofArray2D
-        mines[0, 0] <- false
-        mines[0, 1] <- true
-
-        layout
-        |> Grid.item { Y = 0; X = 0 }
-        |> Expect.isTrue "The original mine should remain"
-
-        layout
-        |> Grid.item { Y = 0; X = 1 }
-        |> Expect.isFalse "Later changes should not add mines"
-
     testProperty "generation places the requested number of mines" <| fun (PositiveInt height) (PositiveInt width) ->
         generationInputs height width
         |> Prop.forAll <| fun (dimensions, mineCount, avoidedLocation) ->
