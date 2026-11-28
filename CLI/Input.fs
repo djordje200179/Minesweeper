@@ -15,18 +15,13 @@ let rec readLevel () =
     let choice = Console.ReadKey().KeyChar
     printfn ""
 
-    match choice with
-    | digit when Char.IsAsciiDigit digit ->
-        Level.all
-        |> List.tryItem (int (digit - '1'))
-        |> function
-            | Some level -> level
-            | None ->
-                printfn "Invalid level."
-                readLevel ()
-    | _ ->
-        printfn "Invalid level."
-        readLevel ()
+    Level.all
+    |> List.tryItem (int choice - int '1')
+    |> function
+        | Some level -> level
+        | None ->
+            printfn "Invalid level."
+            readLevel ()
 
 let private (|ParsedInt|_|): string -> int option = Option.tryParse
 

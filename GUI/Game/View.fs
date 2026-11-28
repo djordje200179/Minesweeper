@@ -234,15 +234,13 @@ let createMainView () =
                 |> Board.flagCell location
                 |> updateBoard current)
 
-        let newGame () =
-            game.Current
-            |> Option.iter (fun current ->
-                resultDismissed.Set false
-                game.Set (Some (createGame current.Level)))
-
         let selectLevel level =
             resultDismissed.Set false
             game.Set (Some (createGame level))
+
+        let newGame () =
+            game.Current
+            |> Option.iter (_.Level >> selectLevel)
 
         let changeLevel () =
             resultDismissed.Set false
