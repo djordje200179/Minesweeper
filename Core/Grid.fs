@@ -31,7 +31,7 @@ module Grid =
             updated[location.Y, location.X] <- value
         Grid updated
 
-    let set location value grid = setMany [ location, value ] grid
+    let set location value = setMany [ location, value ]
 
     let floodFill visit start (Grid cells) =
         let updated = Array2D.copy cells

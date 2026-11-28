@@ -16,7 +16,7 @@ let rec readLevel () =
     printfn ""
 
     match choice with
-    | digit when digit >= '1' && digit <= '9' ->
+    | digit when Char.IsAsciiDigit digit ->
         Level.all
         |> List.tryItem (int (digit - '1'))
         |> function

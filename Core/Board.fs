@@ -49,7 +49,7 @@ module Board =
 
     let dimensions = _.Cells >> Grid.dimensions
 
-    let cellAt location state = Grid.item location state.Cells
+    let cellAt location = _.Cells >> Grid.item location
 
     [<TailCall>]
     let rec revealCell location state =
