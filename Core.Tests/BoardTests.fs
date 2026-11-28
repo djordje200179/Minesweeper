@@ -10,7 +10,9 @@ open Minesweeper.Grid
 open Minesweeper.Level
 open Minesweeper.MineLayout
 
-let private dimensions = { Height = 1; Width = 2 }
+let private initialBoard =
+    Board.create { Height = 1; Width = 2 } 1
+    |> Expect.wantOk "Expected a valid board"
 
 [<Tests>]
 let tests = testList "Board" [
@@ -24,7 +26,7 @@ let tests = testList "Board" [
         |> Expect.equal "Dimensions must be positive" (Error (InvalidDimensions invalid))
 
     testTheory "rejects invalid mine counts" [ -1; 0; 2; 3 ] <| fun mineCount ->
-        Board.create dimensions mineCount
+        Board.create { Height = 1; Width = 2 } mineCount
         |> Expect.equal "Invalid mine count should be rejected" (Error (InvalidMineCount mineCount))
 
     testCase "a fixed layout can hit a mine on the first reveal" <| fun _ ->
@@ -45,16 +47,14 @@ let tests = testList "Board" [
 
     testCase "flagging a hidden cell places a flag" <| fun _ ->
         let first = { Y = 0; X = 0 }
-        Board.create dimensions 1
-        |> Expect.wantOk "Expected a valid board"
+        initialBoard
         |> Board.flagCell first
         |> Board.cellAt first
         |> Expect.equal "The cell should be flagged" Flagged
 
     testCase "flagging a flagged cell removes the flag" <| fun _ ->
         let first = { Y = 0; X = 0 }
-        Board.create dimensions 1
-        |> Expect.wantOk "Expected a valid board"
+        initialBoard
         |> Board.flagCell first
         |> Board.flagCell first
         |> Board.cellAt first
@@ -63,8 +63,7 @@ let tests = testList "Board" [
     testCase "revealing a flagged cell changes nothing" <| fun _ ->
         let first = { Y = 0; X = 0 }
         let flagged =
-            Board.create dimensions 1
-            |> Expect.wantOk "Expected a valid board"
+            initialBoard
             |> Board.flagCell first
 
         flagged
@@ -74,8 +73,7 @@ let tests = testList "Board" [
     testCase "revealing a revealed cell changes nothing" <| fun _ ->
         let first = { Y = 0; X = 0 }
         let revealed =
-            Board.create dimensions 1
-            |> Expect.wantOk "Expected a valid board"
+            initialBoard
             |> Board.revealCell first
             |> Expect.wantOk "Expected a safe first reveal"
 
@@ -86,8 +84,7 @@ let tests = testList "Board" [
     testCase "flagging a revealed cell changes nothing" <| fun _ ->
         let first = { Y = 0; X = 0 }
         let revealed =
-            Board.create dimensions 1
-            |> Expect.wantOk "Expected a valid board"
+            initialBoard
             |> Board.revealCell first
             |> Expect.wantOk "Expected a safe first reveal"
 
@@ -99,8 +96,7 @@ let tests = testList "Board" [
         let first = { Y = 0; X = 0 }
         let mine = { Y = 0; X = 1 }
 
-        Board.create dimensions 1
-        |> Expect.wantOk "Expected a valid board"
+        initialBoard
         |> Board.revealCell first
         |> Expect.wantOk "Expected a safe first reveal"
         |> Board.revealCell mine
