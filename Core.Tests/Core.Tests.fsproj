@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <Compile Include="GeometryTests.fs" />
+    <Compile Include="DimensionsTests.fs" />
+    <Compile Include="LocationTests.fs" />
     <Compile Include="MineLayoutTests.fs" />
     <Compile Include="BoardTests.fs" />
   </ItemGroup>
